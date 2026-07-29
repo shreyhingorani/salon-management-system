@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "736249923650",
+    "project_id": "saloon-app-2a09c",
+    "storage_bucket": "saloon-app-2a09c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:736249923650:android:09e77e5657fe85aab405db",
+        "android_client_info": {
+          "package_name": "com.example.saloon_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "736249923650-is95pgtif592e1pipg7p1ierourf8qcr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.saloon_app",
+            "certificate_hash": "3e4a0be120682bd23f1c19d6f56d87e7c442578f"
+          }
+        },
+        {
+          "client_id": "736249923650-v00qfbq27rfj9d0nck1df4524ch87me1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAbEehz6W-kmvsA7bmy6uFqtmiHMg1lkps"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "736249923650-v00qfbq27rfj9d0nck1df4524ch87me1.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "736249923650-eqv953sm4icg6d9iee6amhspojsh6n5e.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.saloonApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

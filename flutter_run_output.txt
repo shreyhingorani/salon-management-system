@@ -1,0 +1,43 @@
+﻿Launching lib\main.dart on Windows in debug mode...
+Building Windows application...                                 
+flutter : C:\fllutter_projects\saloon_app\build\windows\x64\extracted\firebase_
+cpp_sdk_windows\include\firebase/variant.h(801,7): error C2220: the following 
+warning is treated as an error [C:\fllutter_projects\saloon_app\build\windows\x
+64\plugins\firebase_auth\firebase_auth_plugin.vcxproj]
+At line:1 char:1
++ flutter run -d windows 2>&1 | Out-File -Encoding utf8 flutter_run_out ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\fllutter_pro...plugin.vcxproj] 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+C:\fllutter_projects\saloon_app\build\windows\x64\extracted\firebase_cpp_sdk_wi
+ndows\include\firebase/variant.h(801,7): warning C4996: 'strncpy': This 
+function or variable may be unsafe. Consider using strncpy_s instead. To 
+disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details. 
+[C:\fllutter_projects\saloon_app\build\windows\x64\plugins\firebase_auth\fireba
+se_auth_plugin.vcxproj]
+C:\fllutter_projects\saloon_app\build\windows\x64\extracted\firebase_cpp_sdk_wi
+ndows\include\firebase/variant.h(827,7): warning C4996: 'strncpy': This 
+function or variable may be unsafe. Consider using strncpy_s instead. To 
+disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details. 
+[C:\fllutter_projects\saloon_app\build\windows\x64\plugins\firebase_auth\fireba
+se_auth_plugin.vcxproj]
+C:\fllutter_projects\saloon_app\build\windows\x64\extracted\firebase_cpp_sdk_wi
+ndows\include\firebase/variant.h(801,7): error C2220: the following warning is 
+treated as an error [C:\fllutter_projects\saloon_app\build\windows\x64\plugins\
+firebase_auth\firebase_auth_plugin.vcxproj]
+C:\fllutter_projects\saloon_app\build\windows\x64\extracted\firebase_cpp_sdk_wi
+ndows\include\firebase/variant.h(801,7): warning C4996: 'strncpy': This 
+function or variable may be unsafe. Consider using strncpy_s instead. To 
+disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details. 
+[C:\fllutter_projects\saloon_app\build\windows\x64\plugins\firebase_auth\fireba
+se_auth_plugin.vcxproj]
+C:\fllutter_projects\saloon_app\build\windows\x64\extracted\firebase_cpp_sdk_wi
+ndows\include\firebase/variant.h(827,7): warning C4996: 'strncpy': This 
+function or variable may be unsafe. Consider using strncpy_s instead. To 
+disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details. 
+[C:\fllutter_projects\saloon_app\build\windows\x64\plugins\firebase_auth\fireba
+se_auth_plugin.vcxproj]
+Building Windows application...                                    45.1s
+Error: Build process failed.

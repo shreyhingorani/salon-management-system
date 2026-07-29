@@ -1,0 +1,5 @@
+{
+  "name": "mon-cherie-notify",
+  "compatibility_date": "2026-07-24",
+  "main": "src/index.js"
+}

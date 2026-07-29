@@ -1,0 +1,246 @@
+﻿import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:saloon_app/l10n/app_localizations.dart';
+import 'package:saloon_app/screens/admin_layer.dart';
+import 'package:saloon_app/screens/main_screen.dart';
+import 'package:saloon_app/widgets/app_background.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+class AdminMain extends StatelessWidget {
+  const AdminMain({super.key});
+  
+
+  void _navigateTo(BuildContext context, String route) {
+    Navigator.of(context).pushNamed(route);
+  }
+
+  void _openAdminLayer(BuildContext context) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const AdminLayer()));
+  }
+
+  void _openMainScreen(BuildContext context) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => const MainScreen()));
+  }
+
+  Future<void> _signOut(BuildContext context) async {
+    final shouldSignOut = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: const Color(0xFFF3E0E8),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.sp),
+        ),
+        title: Text(
+          AppLocalizations.of(context)!.adminMainSignOutTitle,
+          style: GoogleFonts.overpass(
+            color: const Color.fromARGB(255, 119, 83, 92),
+            fontWeight: FontWeight.bold,
+            fontSize: 20.sp,
+          ),
+        ),
+        content: Text(
+          AppLocalizations.of(context)!.adminMainSignOutConfirm,
+          style: GoogleFonts.overpass(
+            color: const Color.fromARGB(255, 119, 83, 92),
+            fontSize: 15.sp,
+          ),
+        ),
+        actionsAlignment: MainAxisAlignment.spaceEvenly,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(
+              AppLocalizations.of(context)!.commonCancel,
+              style: GoogleFonts.overpass(
+                color: const Color.fromARGB(255, 119, 83, 92),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(
+              AppLocalizations.of(context)!.commonSignOut,
+              style: GoogleFonts.overpass(
+                color: const Color.fromARGB(255, 119, 83, 92),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (shouldSignOut == true) {
+      await FirebaseAuth.instance.signOut();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final locale = Localizations.localeOf(context);
+    final isMacedonian = locale.languageCode == 'mk';
+    final dancingFont = isMacedonian
+        ? GoogleFonts.marckScript()
+        : GoogleFonts.dancingScript();
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAE7F8),
+      body: AppBackground(
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 24.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppLocalizations.of(context)!.adminMainDashboardTitle,
+                  style: dancingFont.copyWith(
+                    fontSize:38.sp,
+                    fontWeight: isMacedonian?FontWeight.w500:FontWeight.bold,
+                    color: const Color(0xFF7B4D5A),
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  AppLocalizations.of(context)!.adminMainDashboardSubtitle,
+                  style: GoogleFonts.raleway(
+                    fontSize: 14.sp,
+                    color: const Color(0xFF7B4D5A),
+                    height: 1.4,
+                    fontWeight: isMacedonian?FontWeight.w500:FontWeight.bold,
+                  ),
+                ),
+
+                SizedBox(height: 22.h),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: Column(
+                      children: [
+                        GridView.count(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 16.h,
+                          crossAxisSpacing: 16.w,
+                          childAspectRatio: 0.9,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          children: [
+                            _buildDashboardCard(
+                              context,
+                              title: AppLocalizations.of(context)!.adminMainRequestsTitle,
+                              subtitle: AppLocalizations.of(context)!.adminMainRequestsSubtitle,
+                              icon: Icons.list_alt,
+                              onTap: () => _navigateTo(context, '/request'),
+                            ),
+                            _buildDashboardCard(
+                              context,
+                              title: AppLocalizations.of(context)!.adminMainServicesTitle,
+                              subtitle: AppLocalizations.of(context)!.adminMainServicesSubtitle,
+                              icon: Icons.design_services,
+                              onTap: () => _navigateTo(context, '/services'),
+                            ),
+                            _buildDashboardCard(
+                              context,
+                              title: AppLocalizations.of(context)!.adminMainSettingsTitle,
+                              subtitle: AppLocalizations.of(context)!.adminMainSettingsSubtitle,
+                              icon: Icons.settings,
+                              onTap: () => _openAdminLayer(context),
+                            ),
+                            _buildDashboardCard(
+                              context,
+                              title: AppLocalizations.of(context)!.adminMainScheduleTitle,
+                              subtitle: AppLocalizations.of(context)!.adminMainScheduleSubtitle,
+                              icon: Icons.today,
+                              onTap: () => _navigateTo(context, '/schedule'),
+                            ),
+                          ],
+                        ),
+
+                        SizedBox(height: 20.h),
+
+                        OutlinedButton.icon(
+                          onPressed: () => _signOut(context),
+                          icon: const Icon(Icons.logout),
+                          label: Text(AppLocalizations.of(context)!.commonSignOut),
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: const Color(0xFFF3E0E8),
+                            foregroundColor: const Color(0xFF7B4D5A),
+                            side: const BorderSide(color: Color(0xFFF0C4CA)),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16.w,
+                              vertical: 12.h,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30.r),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDashboardCard(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
+    final isMacedonian =
+      Localizations.localeOf(context).languageCode == 'mk';
+    return InkWell(
+      borderRadius: BorderRadius.circular(20.r),
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(18.w),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF3E0E8),
+          borderRadius: BorderRadius.circular(20.r),
+          border: Border.all(color: const Color(0xFFF0C4CA), width: 0.8.w),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: const Color(0xFF7B4D5A), size: 26.sp),
+            SizedBox(height: 16.h),
+            Text(
+              title,
+              
+              style: GoogleFonts.rocknRollOne(
+                
+                letterSpacing: isMacedonian?-4: 0,
+                fontSize: isMacedonian?16.5.sp :20.sp,
+                color: const Color(0xFF7B4D5A),
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            SizedBox(height: 8.h),
+            Expanded(
+              child: Text(
+                subtitle,
+                style: GoogleFonts.raleway(
+                  fontSize: isMacedonian?12.sp :13.sp,
+                  color: const Color(0xFF7B4D5A),
+                  height: 1.45,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

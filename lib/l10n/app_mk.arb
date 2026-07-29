@@ -1,0 +1,465 @@
+{
+  "@@locale": "mk",
+  "commonCancel": "Откажи",
+  "@commonCancel": {
+    "description": "Generic cancel button label used across dialogs"
+  },
+  "commonSave": "Зачувај",
+  "@commonSave": {
+    "description": "Generic save button label used across dialogs"
+  },
+  "commonOk": "ОК",
+  "@commonOk": {
+    "description": "Generic OK/acknowledge button label"
+  },
+  "commonDelete": "Избриши",
+  "@commonDelete": {
+    "description": "Generic delete button label"
+  },
+  "commonSend": "Испрати",
+  "@commonSend": {
+    "description": "Generic send button label"
+  },
+  "commonSignOut": "Одјави се",
+  "@commonSignOut": {
+    "description": "Sign out button/menu label"
+  },
+  "commonTotal": "Вкупно",
+  "@commonTotal": {
+    "description": "Label preceding a total price"
+  },
+  "commonNotSet": "Не е поставено",
+  "@commonNotSet": {
+    "description": "Placeholder shown when a value has not been configured"
+  },
+  "commonNotAvailable": "Н/А",
+  "@commonNotAvailable": {
+    "description": "Placeholder shown when a value is not available"
+  },
+  "commonUnknownCustomer": "Непознат клиент",
+  "@commonUnknownCustomer": {
+    "description": "Fallback name when customer name is missing"
+  },
+  "statusPending": "На чекање",
+  "@statusPending": {
+    "description": "Appointment status: pending"
+  },
+  "statusRescheduling": "Презакажување",
+  "@statusRescheduling": {
+    "description": "Appointment status: awaiting reschedule response"
+  },
+  "statusCompleted": "Завршено",
+  "@statusCompleted": {
+    "description": "Appointment status: completed"
+  },
+  "statusAbsent": "Отсутен",
+  "@statusAbsent": {
+    "description": "Appointment status: customer was absent"
+  },
+  "statusCancelled": "Откажано",
+  "@statusCancelled": {
+    "description": "Appointment status: cancelled"
+  },
+  "statusRejected": "Одбиено",
+  "@statusRejected": {
+    "description": "Appointment status: rejected by salon"
+  },
+  "actionApprove": "Одобри",
+  "@actionApprove": {
+    "description": "Button: approve an appointment request"
+  },
+  "actionReject": "Одбиј",
+  "@actionReject": {
+    "description": "Button: reject an appointment request"
+  },
+  "actionComplete": "Заврши",
+  "@actionComplete": {
+    "description": "Button: mark appointment as completed"
+  },
+  "actionReschedule": "Презакажи",
+  "@actionReschedule": {
+    "description": "Button: reschedule an appointment"
+  },
+  "weekdayMonShort": "Пон",
+  "weekdayTueShort": "Втор",
+  "weekdayWedShort": "Сре",
+  "weekdayThuShort": "Чет",
+  "weekdayFriShort": "Пет",
+  "weekdaySatShort": "Саб",
+  "weekdaySunShort": "Нед",
+  "weekdayMonday": "Понеделник",
+  "weekdayTuesday": "Вторник",
+  "weekdayWednesday": "Среда",
+  "weekdayThursday": "Четврток",
+  "weekdayFriday": "Петок",
+  "weekdaySaturday": "Сабота",
+  "weekdaySunday": "Неделник",
+  "brandName": "Mon Chérie",
+  "@brandName": {
+    "description": "App / salon brand name"
+  },
+  "brandTagline": "ЛУКСУЗЕН САЛОН ЗА УБОВИНА",
+  "@brandTagline": {
+    "description": "Tagline shown under brand name on sign-in screen"
+  },
+  "welcomeTagline": "УБОВИНА И ВЕЛНЕС",
+  "welcomeTitle": "Добредојдовте во Mon Chérie",
+  "welcomeSubtitle": "Закажете термин во салонот со леснотија, откријте ги нашите услуги и препуштете ни го останатото.",
+  "welcomeGetStarted": "Започни",
+  "authGoogleSignInFailed": "Најавата преку Google не успеа. Ве молиме обидете се повторно.",
+  "authGenericError": "Нешто тргна наопаку: {error}",
+  "@authGenericError": {
+    "description": "Generic error message with technical detail appended",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "authWaitBeforePasswordReset": "Ве молиме почекајте {seconds} секунди пред да побарате нов е-пошта за ресетирање лозинка.",
+  "@authWaitBeforePasswordReset": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authEnterEmailFirst": "Ве молиме прво внесете ја вашата е-пошта.",
+  "authEnterValidEmailPeriod": "Внесете важечка е-пошта.",
+  "@authEnterValidEmailPeriod": {
+    "description": "Shown as a standalone validation error (with period)"
+  },
+  "authAccountNotFoundTitle": "Сметката не е пронајдена",
+  "authAccountNotFoundMessage": "Нема регистрирана сметка со оваа е-пошта.",
+  "authPasswordResetTitle": "Ресетирање лозинка",
+  "authPasswordResetMessage": "Врската за ресетирање лозинка е испратена на вашата е-пошта.",
+  "authFixFollowing": "Поправете го следново",
+  "@authFixFollowing": {
+    "description": "Header shown above a list of form validation errors"
+  },
+  "authValidationBullet": "• {message}",
+  "@authValidationBullet": {
+    "description": "One bulleted validation error line",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "authNameRequired": "Името е задолжително",
+  "authNameTooLong": "Името е премногу долго",
+  "authEmailRequired": "Е-поштата е задолжителна",
+  "authEnterValidEmail": "Внесете важечка е-пошта",
+  "@authEnterValidEmail": {
+    "description": "Inline field validation error (no trailing period)"
+  },
+  "authPasswordRequired": "Лозинката е задолжителна",
+  "authPasswordTooShort": "Лозинката мора да има најмалку 6 карактери",
+  "authErrorEmailInUse": "Е-поштата веќе се користи",
+  "authErrorInvalidEmail": "Неважечка е-пошта",
+  "authErrorWeakPassword": "Лозинката е премногу слаба",
+  "authErrorUserNotFound": "Нема пронајдено сметка со оваа е-пошта",
+  "authErrorWrongPassword": "Погрешна лозинка",
+  "authErrorUserDisabled": "Оваа сметка е оневозможена",
+  "authErrorInvalidCredential": "Неважечка е-пошта или лозинка",
+  "authErrorGeneric": "Нешто тргна наопаку. Обидете се повторно.",
+  "authVerifyYourEmailTitle": "Верификувајте ја вашата е-пошта",
+  "@authVerifyYourEmailTitle": {
+    "description": "Dialog/screen title used both after signup and on the standalone verify-email screen"
+  },
+  "authVerificationSentMessage": "Испративме е-пошта за верификација на вашата адреса.\n\nВе молиме верификувајте ја вашата е-пошта пред да се најавите.\n\nДоколку не ја добиете пораката за неколку минути, проверете ги папките за Спам или Непосакувана пошта.",
+  "authEmailNotVerifiedTitle": "Е-поштата не е верификувана",
+  "authEmailNotVerifiedMessage": "Вашата е-пошта сè уште не е верификувана.\n\nВе молиме верификувајте ја вашата е-пошта пред да се најавите.\n\nДоколку не можете да ја најдете пораката, проверете во Спам или побарајте нова е-пошта за верификација.",
+  "authWaitBeforeVerificationEmail": "Ве молиме почекајте {seconds} секунди пред да побарате нова е-пошта за верификација.",
+  "@authWaitBeforeVerificationEmail": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authResendEmail": "Препрати е-пошта",
+  "@authResendEmail": {
+    "description": "Button to resend the verification email"
+  },
+  "authTooManyAttempts": "Премногу неуспешни обиди за најава.\nВе молиме почекајте 30 секунди пред да обидете повторно.",
+  "authSignIn": "Најава",
+  "@authSignIn": {
+    "description": "Tab/toggle label for sign-in mode"
+  },
+  "authSignUp": "Регистрација",
+  "@authSignUp": {
+    "description": "Tab/toggle label for sign-up mode"
+  },
+  "authEnterYourName": "Внесете го вашето име",
+  "@authEnterYourName": {
+    "description": "Name field hint text"
+  },
+  "authEmailLabel": "Е-пошта",
+  "@authEmailLabel": {
+    "description": "Email field hint text"
+  },
+  "authChooseAPassword": "Изберете лозинка",
+  "@authChooseAPassword": {
+    "description": "Password field hint text shown during sign-up"
+  },
+  "authPasswordLabel": "Лозинка",
+  "@authPasswordLabel": {
+    "description": "Password field hint text shown during sign-in"
+  },
+  "authForgotPassword": "Заборавена лозинка?",
+  "authContinueWithGoogle": "Продолжи со Google",
+  "verifyEmailStillNotVerifiedTitle": "Е-поштата сè уште не е верификувана",
+  "verifyEmailStillNotVerifiedMessage": "Не можевме да потврдиме дека вашата е-пошта е верификувана.\n\nВе молиме отворете ја е-поштата за верификација и прво притиснете на врската.\n\nПотоа, вратете се тука и притиснете \"Верификував\" повторно.",
+  "verifyEmailLinkMessage": "Испративме врска за верификација на {email}.\n\nВе молиме верификувајте ја вашата е-пошта, а потоа притиснете \"Верификував\" подолу.\n\nДоколку не ја гледате, проверете во Спам.",
+  "@verifyEmailLinkMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyEmailIveVerified": "Верификував",
+  "@verifyEmailIveVerified": {
+    "description": "Button confirming the user has completed email verification"
+  },
+  "verifyEmailResendIn": "Препрати за {seconds} с",
+  "@verifyEmailResendIn": {
+    "description": "Countdown shown on the resend button while it is disabled",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "notifPermRequestFailedSnack": "Не можевме да побараме пристап за известувања. Можете да го овозможите подоцна во поставките.",
+  "notifPermTitle": "Останете информирани",
+  "notifPermSubtitle": "Добивајте инстант известувања за вашите термини за да не пропуштите важна промена.",
+  "notifPermFeatureApprovedTitle": "Терминот е одобрен",
+  "notifPermFeatureApprovedSubtitle": "Ќе ве известиме штом вашиот термин ќе биде потврден.",
+  "notifPermFeatureRescheduleTitle": "Барања за презакажување",
+  "notifPermFeatureRescheduleSubtitle": "Бидете први што ќе дознаете доколку има промена во распоредот.",
+  "notifPermFeatureRemindersTitle": "Потсетници",
+  "notifPermFeatureRemindersSubtitle": "Ќе ве потсетиме пред вашиот термин за да бидете подготвени.",
+  "notifPermAllowButton": "Овозможи известувања",
+  "notifPermMaybeLater": "Можеби подоцна",
+  "notifPermPrivacyNote": "Испраќаме известувања само за вашите термини.",
+  "mainServiceLabel": "Услуга",
+  "@mainServiceLabel": {
+    "description": "Small label shown above a service name"
+  },
+  "mainAlreadyHaveAppointmentTitle": "Веќе имате закажано термин",
+  "mainAlreadyHaveAppointmentMessage": "Веќе имате активен термин. Ве молиме завршете го или откажете го пред да закажете друг.",
+  "mainServiceAlreadyInCart": "Услугата е веќе во кошничката",
+  "mainServiceAddedToCart": "Услугата е додадена во кошничката",
+  "mainGreetingHey": "Здраво",
+  "@mainGreetingHey": {
+    "description": "Informal greeting prefix shown before the customer's name"
+  },
+  "mainOurServices": "Наши услуги",
+  "mainFindUsHere": "Најдете нè тука",
+  "mainBookAppointmentOnline": "Закажете термин онлајн",
+  "mainOpenLabel": "Отворено: {time}",
+  "@mainOpenLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mainCloseLabel": "Затворено: {time}",
+  "@mainCloseLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mainGalleryTitle": "Поглед од внатре",
+"adminSalonGallery": "Галерија на салонот",
+"adminGalleryInstructions": "Додадете точно 3 фотографии за да го прикажете вашиот салон. Допрете на слот за да додадете или замените фотографија.",
+"adminGalleryUploadFailed": "Не можевме да ја прикачиме фотографијата. Обидете се повторно.",
+  "mainBookYourAppointment": "Закажи термин",
+  "mainPopularServices": "Популарни услуги",
+  "mainExploreAllServices": "Разгледајте ги сите услуги",
+  "cartPenaltySuspendMessage": "Откажувањето на овој термин привремено ќе ја суспендира вашата можност за правење нови резервации.",
+  "cartPenaltyWarnMessage": "Откажувањето на овој термин може да влијае на статусот на вашата сметка. Чести доцни откажувања може да доведат до привремена суспензија.",
+  "cartCancelAppointmentTitle": "Откажи го терминот?",
+  "cartKeepBooking": "Задржи ја резервацијата",
+  "cartConfirmCancellation": "Потврди откажување",
+  "cartTitle": "Кошничка",
+  "@cartTitle": {
+    "description": "App bar title for the cart screen"
+  },
+  "cartSubmitNewTime": "Испрати ново време",
+  "cartSendRequest": "Испрати барање",
+  "cartEmptyPlaceholder": "Хммм....",
+  "@cartEmptyPlaceholder": {
+    "description": "Playful empty-state text shown when the cart has no items"
+  },
+  "cartReschedulingRequiredTitle": "Потребно е презакажување",
+  "cartMessageFromSalon": "Порака од салонот:",
+  "cartSalonRequestedNewTime": "Салонот побара ново време за терминот.",
+  "cartChooseNewDateTime": "Ве молиме изберете нов датум и време подолу.",
+  "cartAppointmentApproved": "Вашиот термин е одобрен!",
+  "cartSelectedItems": "Избрани ставки",
+  "cartErrorCalculatingTotal": "Грешка при пресметување на вкупната сума",
+  "cartDateLabel": "Датум",
+  "cartSelectDate": "Избери датум",
+  "cartTimeLabel": "Време",
+  "cartSelectTime": "Избери време",
+  "cartSelectBothDateTime": "Ве молиме изберете и датум и време",
+  "cartNewTimeSentForApproval": "Вашето ново време за терминот е испратено на одобрување.",
+  "cartConfirm": "Потврди",
+  "cartAppointmentCancelledSuccess": "Терминот е успешно откажан.",
+  "cartBookingTemporarilyUnavailableTitle": "Закажувањето е привремено недостапно",
+  "cartBookAgainOn": "Можете повторно да закажете на {date}.",
+  "@cartBookAgainOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "findUsUnableToOpenLink": "Не може да се отвори оваа врска.",
+  "findUsBusinessHours": "Работно време",
+  "findUsLocationNotSetTitle": "Локацијата сè уште не е поставена",
+  "findUsLocationNotSetMessage": "Локацијата на салонот ќе се појави тука откако ќе се конфигурира.",
+  "findUsContactNotConfigured": "Дополнителните методи за контакт сè уште не се конфигурирани.",
+  "findUsDirectionsPlaceholder": "Насоките ќе се појават тука откако ќе се конфигурира локацијата на салонот.",
+  "findUsTitle": "Најдете нè тука",
+  "findUsLoadError": "Не можевме да ги вчитаме информациите во моментов. Ве молиме обидете се повторно подоцна.",
+  "findUsPhone": "Телефон",
+  "findUsWhatsapp": "WhatsApp",
+  "findUsInstagram": "Instagram",
+  "findUsFacebook": "Facebook",
+  "findUsVisitFacebookPage": "Посетете ја нашата Facebook страница",
+  "findUsMap": "Мапа",
+  "findUsDirections": "Насоки",
+  "findUsOpenInGoogleMaps": "Отвори во Google Maps",
+  "findUsCopyAddress": "Копирај адреса",
+  "findUsAddressCopied": "Адресата е копирана во клипборд",
+  "findUsContact": "Контакт",
+  "adminMainSignOutTitle": "Одјави се",
+  "adminMainSignOutConfirm": "Дали сте сигурни дека сакате да се одјавите?",
+  "adminMainDashboardTitle": "Админ контролна табла",
+  "adminMainDashboardSubtitle": "Управувајте со резервации, услуги и поставки за салонот.",
+  "adminMainRequestsTitle": "Барања",
+  "adminMainRequestsSubtitle": "Прегледајте ги барањата од клиентите",
+  "adminMainServicesTitle": "Услуги",
+  "adminMainServicesSubtitle": "Управувајте со услугите на салонот",
+  "adminMainSettingsTitle": "Поставки",
+  "adminMainSettingsSubtitle": "Управувајте со преференците на салонот",
+  "adminMainScheduleTitle": "Распоред",
+  "adminMainScheduleSubtitle": "Управувајте со денешните термини",
+  "adminSelectWorkingDays": "Изберете работни денови",
+  "adminSelectService": "Изберете услуга",
+  "adminTapToSetLocation": "Допрете за да поставите локација",
+  "adminLocationSelected": "Локацијата е избрана",
+  "adminEnterFieldHint": "Внесете {label}",
+  "@adminEnterFieldHint": {
+    "description": "Generic text-field hint built from the field's label",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNotAddedYet": "Сè уште не е додадено",
+  "adminTitle": "Админ",
+  "adminConfigNotFound": "Администраторската конфигурација не е пронајдена.",
+  "adminNoOpeningTimeSet": "Не е поставено време на отворање",
+  "adminNoClosingTimeSet": "Не е поставено време на затворање",
+  "adminBookingWindowDaysLabel": "{days} дена",
+  "@adminBookingWindowDaysLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSetAdvanceBookingWindow": "Поставете прозорец за однапред закажување",
+  "adminBusinessHours": "Работно време",
+  "adminOpening": "Отворање",
+  "adminClosing": "Затворање",
+  "adminHowFarAheadCanBook": "Колку однапред можат клиентите да закажуваат?",
+  "adminAdvanceBookingWindowDays": "Прозорец за однапред закажување (Денови)",
+  "adminEnterNumberOfDays": "Внесете број на денови",
+  "adminOffDays": "Нереравни денови",
+  "adminDateAlreadyAddedTitle": "Датумот е веќе додаден",
+  "adminDateAlreadyAddedMessage": "Избраниот датум е веќе на листата на неработни денови.",
+  "adminNoOffDaysAdded": "Нема додадено неработни денови — допрете за да додадете",
+  "adminTapToAddMore": "Допрете за да додадете повеќе",
+  "adminWorkingDays": "Работни денови",
+  "adminNoWorkingDaysSet": "Нема поставено работни денови — допрете за да изберете",
+  "adminPopularServices": "Популарни услуги",
+  "adminSalonLocation": "Локација на салонот",
+  "adminContactAndSocial": "Контакт и социјални мрежи",
+  "adminPhoneNumber": "Телефонски број",
+  "adminWhatsappNumber": "WhatsApp број",
+  "adminInstagram": "Instagram",
+  "adminInstagramUsername": "Instagram корисничко име",
+  "adminSelectSalonLocation": "Изберете локација на салонот",
+  "servicesAlreadyActiveBookingTitle": "Веќе имате активна резервација",
+  "servicesAlreadyActiveBookingMessage": "Ве молиме почекајте додека да заврши или откажете ја пред да додавате нови услуги.",
+  "servicesAddCategory": "Додај категорија",
+  "servicesRenameCategory": "Преименувај категорија",
+  "servicesCategoryNameHint": "Име на категорија",
+  "servicesDeleteCategoryTitle": "Избриши категорија",
+  "servicesDeleteCategoryMessage": "Бришењето на \"{categoryName}\" ќе ги отстрани сите услуги во неа. Оваа акција не може да се врати.",
+  "@servicesDeleteCategoryMessage": {
+    "placeholders": {
+      "categoryName": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesCategoryActions": "Акции за категорија",
+  "servicesAddService": "Додај услуга",
+  "servicesServiceActions": "Акции за услуга",
+  "servicesEditService": "Уреди услуга",
+  "servicesDeleteService": "Избриши услуга",
+  "servicesServiceNameHint": "Име на услугата",
+  "servicesPriceOptionalHint": "Цена (оставете празно за опции)",
+  "servicesOptions": "Опции",
+  "servicesAddOption": "Додај опција",
+  "servicesOptionNameHint": "Име на опцијата",
+  "servicesPriceHint": "Цена",
+  "servicesDeleteServiceConfirm": "Дали сте сигурни дека сакате да го избришете \"{itemName}\"? Оваа акција не може да се врати.",
+  "@servicesDeleteServiceConfirm": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesManageServices": "Услуги",
+  "servicesOurServices": "Наши услуги",
+  "servicesAlreadyInCart": "Веќе е во кошничката",
+  "servicesAddedToCart": "Додадено во кошничката",
+  "reqListNothingToShow": "Нема ништо за прикажување тука во моментов",
+  "reqListAppointments": "Термини",
+  "reqListRequests": "Барања",
+  "reqListScheduled": "Закажани",
+  "reqListRecords": "Записи",
+  "reqListNoAppointmentsYet": "Сè уште нема термини",
+  "reqListNoRequests": "Нема барања",
+  "reqListNoScheduledAppointments": "Нема закажани термини",
+  "reqListNoRecordsFound": "Не се пронајдени записи",
+  "reqListRequestedServices": "Побарани услуги",
+  "reqListRejectAppointmentTitle": "Одбиј го терминот?",
+  "reqListRejectAppointmentConfirm": "Дали сте сигурни дека сакате да го одбиете овој термин? Оваа акција не може да се врати.",
+  "reqListWantToRescheduleTitle": "Сакате да го презакажете ова барање?",
+  "reqListRescheduleHint": "Објаснете зошто треба да се презакаже терминот и предложете алтернативни времиња.",
+  "scheduleTitle": "Распоред",
+  "scheduleServicesLabel": "Услуги",
+  "scheduleNoServiceDetails": "Нема достапни детали за услугата.",
+  "scheduleSalonIsClosed": "Салонот е затворен",
+  "scheduleScheduledHoliday": "Закажан празник",
+  "scheduleRegularOffDay": "Редовен неработен ден",
+  "scheduleNoAppointmentsTitle": "Нема термини",
+  "scheduleNoAppointmentsMessage": "Нема активни резервации за овој датум.",
+  "scheduleNow": "СЕГА",
+  "pushAppointmentUpdateTitle": "Ажурирање на терминот",
+  "pushAppointmentRejectedMessage": "Вашето барање за термин не беше прифатено."
+}

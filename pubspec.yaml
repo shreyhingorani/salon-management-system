@@ -1,0 +1,55 @@
+name: saloon_app
+description: A Flutter salon booking application.
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.10.4 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  firebase_core: ^4.11.0
+  firebase_auth: ^6.5.4
+  cloud_firestore: ^6.6.0
+  firebase_messaging: ^16.4.1
+
+  flutter_screenutil: ^5.9.3
+  flutter_map: ^8.3.1
+  latlong2: ^0.10.1
+
+  geolocator: ^14.0.3
+  geocoding: ^4.0.0
+
+  google_fonts: ^7.0.0
+  google_sign_in: ^7.2.0
+
+  font_awesome_flutter: ^11.0.0
+
+  url_launcher: ^6.3.2
+  intl: 0.20.2
+
+  flutter_launcher_icons: ^0.14.4
+  shared_preferences: ^2.5.5
+  onesignal_flutter: ^5.6.6
+  http: ^1.6.0
+  flutter_localizations:
+    sdk: flutter
+  image_picker: ^1.2.3
+  
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.7
+
+flutter:
+  generate: true
+  uses-material-design: true
+
+  assets:
+    - assets/

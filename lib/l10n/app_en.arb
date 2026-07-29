@@ -1,0 +1,465 @@
+{
+  "@@locale": "en",
+  "commonCancel": "Cancel",
+  "@commonCancel": {
+    "description": "Generic cancel button label used across dialogs"
+  },
+  "commonSave": "Save",
+  "@commonSave": {
+    "description": "Generic save button label used across dialogs"
+  },
+  "commonOk": "OK",
+  "@commonOk": {
+    "description": "Generic OK/acknowledge button label"
+  },
+  "commonDelete": "Delete",
+  "@commonDelete": {
+    "description": "Generic delete button label"
+  },
+  "commonSend": "Send",
+  "@commonSend": {
+    "description": "Generic send button label"
+  },
+  "commonSignOut": "Sign Out",
+  "@commonSignOut": {
+    "description": "Sign out button/menu label"
+  },
+  "commonTotal": "Total",
+  "@commonTotal": {
+    "description": "Label preceding a total price"
+  },
+  "commonNotSet": "Not Set",
+  "@commonNotSet": {
+    "description": "Placeholder shown when a value has not been configured"
+  },
+  "commonNotAvailable": "N/A",
+  "@commonNotAvailable": {
+    "description": "Placeholder shown when a value is not available"
+  },
+  "commonUnknownCustomer": "Unknown Customer",
+  "@commonUnknownCustomer": {
+    "description": "Fallback name when customer name is missing"
+  },
+  "statusPending": "Pending",
+  "@statusPending": {
+    "description": "Appointment status: pending"
+  },
+  "statusRescheduling": "Rescheduling",
+  "@statusRescheduling": {
+    "description": "Appointment status: awaiting reschedule response"
+  },
+  "statusCompleted": "Completed",
+  "@statusCompleted": {
+    "description": "Appointment status: completed"
+  },
+  "statusAbsent": "Absent",
+  "@statusAbsent": {
+    "description": "Appointment status: customer was absent"
+  },
+  "statusCancelled": "Cancelled",
+  "@statusCancelled": {
+    "description": "Appointment status: cancelled"
+  },
+  "statusRejected": "Rejected",
+  "@statusRejected": {
+    "description": "Appointment status: rejected by salon"
+  },
+  "actionApprove": "Approve",
+  "@actionApprove": {
+    "description": "Button: approve an appointment request"
+  },
+  "actionReject": "Reject",
+  "@actionReject": {
+    "description": "Button: reject an appointment request"
+  },
+  "actionComplete": "Complete",
+  "@actionComplete": {
+    "description": "Button: mark appointment as completed"
+  },
+  "actionReschedule": "Reschedule",
+  "@actionReschedule": {
+    "description": "Button: reschedule an appointment"
+  },
+  "weekdayMonShort": "Mon",
+  "weekdayTueShort": "Tue",
+  "weekdayWedShort": "Wed",
+  "weekdayThuShort": "Thu",
+  "weekdayFriShort": "Fri",
+  "weekdaySatShort": "Sat",
+  "weekdaySunShort": "Sun",
+  "weekdayMonday": "Monday",
+  "weekdayTuesday": "Tuesday",
+  "weekdayWednesday": "Wednesday",
+  "weekdayThursday": "Thursday",
+  "weekdayFriday": "Friday",
+  "weekdaySaturday": "Saturday",
+  "weekdaySunday": "Sunday",
+  "brandName": "Mon Chérie",
+  "@brandName": {
+    "description": "App / salon brand name"
+  },
+  "brandTagline": "LUXURY BEAUTY SALON",
+  "@brandTagline": {
+    "description": "Tagline shown under brand name on sign-in screen"
+  },
+  "welcomeTagline": "BEAUTY & WELLNESS",
+  "welcomeTitle": "Welcome to Mon Chérie",
+  "welcomeSubtitle": "Book salon appointments effortlessly, discover our services, and let us take care of the rest.",
+  "welcomeGetStarted": "Get Started",
+  "authGoogleSignInFailed": "Google sign-in failed. Please try again.",
+  "authGenericError": "Something went wrong: {error}",
+  "@authGenericError": {
+    "description": "Generic error message with technical detail appended",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "authWaitBeforePasswordReset": "Please wait {seconds} seconds before requesting another password reset email.",
+  "@authWaitBeforePasswordReset": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authEnterEmailFirst": "Please enter your email address first.",
+  "authEnterValidEmailPeriod": "Enter a valid email address.",
+  "@authEnterValidEmailPeriod": {
+    "description": "Shown as a standalone validation error (with period)"
+  },
+  "authAccountNotFoundTitle": "Account Not Found",
+  "authAccountNotFoundMessage": "No account is registered with this email address.",
+  "authPasswordResetTitle": "Password Reset",
+  "authPasswordResetMessage": "A password reset link has been sent to your email address.",
+  "authFixFollowing": "Fix the following",
+  "@authFixFollowing": {
+    "description": "Header shown above a list of form validation errors"
+  },
+  "authValidationBullet": "• {message}",
+  "@authValidationBullet": {
+    "description": "One bulleted validation error line",
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "authNameRequired": "Name is required",
+  "authNameTooLong": "Name is too long",
+  "authEmailRequired": "Email is required",
+  "authEnterValidEmail": "Enter a valid email address",
+  "@authEnterValidEmail": {
+    "description": "Inline field validation error (no trailing period)"
+  },
+  "authPasswordRequired": "Password is required",
+  "authPasswordTooShort": "Password must be at least 6 characters",
+  "authErrorEmailInUse": "Email is already in use",
+  "authErrorInvalidEmail": "Invalid email address",
+  "authErrorWeakPassword": "Password is too weak",
+  "authErrorUserNotFound": "No account found with this email",
+  "authErrorWrongPassword": "Incorrect password",
+  "authErrorUserDisabled": "This account has been disabled",
+  "authErrorInvalidCredential": "Invalid email or password",
+  "authErrorGeneric": "Something went wrong. Try again.",
+  "authVerifyYourEmailTitle": "Verify Your Email",
+  "@authVerifyYourEmailTitle": {
+    "description": "Dialog/screen title used both after signup and on the standalone verify-email screen"
+  },
+  "authVerificationSentMessage": "We've sent a verification email to your email address.\n\nPlease verify your email before signing in.\n\nIf you don't receive the email within a few minutes, check your Spam or Junk folder.",
+  "authEmailNotVerifiedTitle": "Email Not Verified",
+  "authEmailNotVerifiedMessage": "Your email address hasn't been verified yet.\n\nPlease verify your email before signing in.\n\nIf you can't find the verification email, check your Spam or Junk folder or request a new verification email.",
+  "authWaitBeforeVerificationEmail": "Please wait {seconds} seconds before requesting another verification email.",
+  "@authWaitBeforeVerificationEmail": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "authResendEmail": "Resend Email",
+  "@authResendEmail": {
+    "description": "Button to resend the verification email"
+  },
+  "authTooManyAttempts": "Too many failed sign-in attempts.\nPlease wait 30 seconds before trying again.",
+  "authSignIn": "Sign In",
+  "@authSignIn": {
+    "description": "Tab/toggle label for sign-in mode"
+  },
+  "authSignUp": "Sign Up",
+  "@authSignUp": {
+    "description": "Tab/toggle label for sign-up mode"
+  },
+  "authEnterYourName": "Enter Your Name",
+  "@authEnterYourName": {
+    "description": "Name field hint text"
+  },
+  "authEmailLabel": "Email",
+  "@authEmailLabel": {
+    "description": "Email field hint text"
+  },
+  "authChooseAPassword": "Choose A Password",
+  "@authChooseAPassword": {
+    "description": "Password field hint text shown during sign-up"
+  },
+  "authPasswordLabel": "Password",
+  "@authPasswordLabel": {
+    "description": "Password field hint text shown during sign-in"
+  },
+  "authForgotPassword": "Forgot Password?",
+  "authContinueWithGoogle": "Continue with Google",
+  "verifyEmailStillNotVerifiedTitle": "Email Still Not Verified",
+  "verifyEmailStillNotVerifiedMessage": "We couldn't confirm that your email has been verified yet.\n\nPlease open the verification email and tap the verification link first.\n\nAfter that, return here and tap \"I've Verified\" again.",
+  "verifyEmailLinkMessage": "We've sent a verification link to {email}.\n\nPlease verify your email, then tap \"I've Verified\" below.\n\nIf you don't see it, check your Spam or Junk folder.",
+  "@verifyEmailLinkMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyEmailIveVerified": "I've Verified",
+  "@verifyEmailIveVerified": {
+    "description": "Button confirming the user has completed email verification"
+  },
+  "verifyEmailResendIn": "Resend in {seconds} s",
+  "@verifyEmailResendIn": {
+    "description": "Countdown shown on the resend button while it is disabled",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "notifPermRequestFailedSnack": "Couldn't request notification access. You can enable it later in settings.",
+  "notifPermTitle": "Stay in the Loop",
+  "notifPermSubtitle": "Get notified instantly about your appointments so you never miss an important update.",
+  "notifPermFeatureApprovedTitle": "Appointment Approved",
+  "notifPermFeatureApprovedSubtitle": "We'll let you know as soon as your appointment is confirmed.",
+  "notifPermFeatureRescheduleTitle": "Reschedule Requests",
+  "notifPermFeatureRescheduleSubtitle": "Be the first to know if there's a change in your schedule.",
+  "notifPermFeatureRemindersTitle": "Reminders",
+  "notifPermFeatureRemindersSubtitle": "We'll remind you before your appointment so you're all set.",
+  "notifPermAllowButton": "Allow Notifications",
+  "notifPermMaybeLater": "Maybe Later",
+  "notifPermPrivacyNote": "We only send notifications about your appointments.",
+  "mainServiceLabel": "Service",
+  "@mainServiceLabel": {
+    "description": "Small label shown above a service name"
+  },
+  "mainAlreadyHaveAppointmentTitle": "You Already Have an Appointment",
+  "mainAlreadyHaveAppointmentMessage": "You already have an active appointment. Please complete or cancel it before booking another.",
+  "mainServiceAlreadyInCart": "Service already in cart",
+  "mainServiceAddedToCart": "Service added to cart",
+  "mainGreetingHey": "Hey",
+  "@mainGreetingHey": {
+    "description": "Informal greeting prefix shown before the customer's name"
+  },
+  "mainOurServices": "Our Services",
+  "mainFindUsHere": "Find Us Here",
+  "mainBookAppointmentOnline": "Book an appointment online",
+  "mainOpenLabel": "Open: {time}",
+  "@mainOpenLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mainCloseLabel": "Close: {time}",
+  "@mainCloseLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "mainGalleryTitle": "A Peek Inside",
+"adminSalonGallery": "Salon Gallery",
+"adminGalleryInstructions": "Add exactly 3 photos to showcase your salon. Tap a slot to add or replace a photo.",
+"adminGalleryUploadFailed": "Couldn't upload the photo. Please try again.",
+  "mainBookYourAppointment": "Book Your Appointment",
+  "mainPopularServices": "Popular Services",
+  "mainExploreAllServices": "Explore all services",
+  "cartPenaltySuspendMessage": "Cancelling this appointment will temporarily suspend your ability to make new bookings.",
+  "cartPenaltyWarnMessage": "Cancelling this appointment may affect your account standing. Repeated late cancellations can lead to a temporary booking suspension.",
+  "cartCancelAppointmentTitle": "Cancel Appointment?",
+  "cartKeepBooking": "Keep Booking",
+  "cartConfirmCancellation": "Confirm Cancellation",
+  "cartTitle": "Cart",
+  "@cartTitle": {
+    "description": "App bar title for the cart screen"
+  },
+  "cartSubmitNewTime": "Submit New Time",
+  "cartSendRequest": "Send Request",
+  "cartEmptyPlaceholder": "Uhm....",
+  "@cartEmptyPlaceholder": {
+    "description": "Playful empty-state text shown when the cart has no items"
+  },
+  "cartReschedulingRequiredTitle": "Rescheduling Required",
+  "cartMessageFromSalon": "Message from salon:",
+  "cartSalonRequestedNewTime": "The salon has requested a new appointment time.",
+  "cartChooseNewDateTime": "Please choose a new date and time below.",
+  "cartAppointmentApproved": "Your appointment has been approved!",
+  "cartSelectedItems": "Selected Items",
+  "cartErrorCalculatingTotal": "Error calculating total",
+  "cartDateLabel": "Date",
+  "cartSelectDate": "Select Date",
+  "cartTimeLabel": "Time",
+  "cartSelectTime": "Select Time",
+  "cartSelectBothDateTime": "Please select both date and time",
+  "cartNewTimeSentForApproval": "Your new appointment time has been sent for approval.",
+  "cartConfirm": "Confirm",
+  "cartAppointmentCancelledSuccess": "Appointment cancelled successfully.",
+  "cartBookingTemporarilyUnavailableTitle": "Booking Temporarily Unavailable",
+  "cartBookAgainOn": "You can book again on {date}.",
+  "@cartBookAgainOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "findUsUnableToOpenLink": "Unable to open this link.",
+  "findUsBusinessHours": "Business Hours",
+  "findUsLocationNotSetTitle": "Location not set yet",
+  "findUsLocationNotSetMessage": "The salon location will appear here once configured.",
+  "findUsContactNotConfigured": "Additional contact methods haven't been configured yet.",
+  "findUsDirectionsPlaceholder": "Directions will appear here once the salon location is configured.",
+  "findUsTitle": "Find Us Here",
+  "findUsLoadError": "We couldn't load this information right now. Please try again later.",
+  "findUsPhone": "Phone",
+  "findUsWhatsapp": "WhatsApp",
+  "findUsInstagram": "Instagram",
+  "findUsFacebook": "Facebook",
+  "findUsVisitFacebookPage": "Visit our Facebook page",
+  "findUsMap": "Map",
+  "findUsDirections": "Directions",
+  "findUsOpenInGoogleMaps": "Open in Google Maps",
+  "findUsCopyAddress": "Copy Address",
+  "findUsAddressCopied": "Address copied to clipboard",
+  "findUsContact": "Contact",
+  "adminMainSignOutTitle": "Sign Out",
+  "adminMainSignOutConfirm": "Are you sure you want to sign out?",
+  "adminMainDashboardTitle": "Admin Dashboard",
+  "adminMainDashboardSubtitle": "Manage bookings, services, and salon settings.",
+  "adminMainRequestsTitle": "Requests",
+  "adminMainRequestsSubtitle": "Review customer requests",
+  "adminMainServicesTitle": "Services",
+  "adminMainServicesSubtitle": "Manage salon services",
+  "adminMainSettingsTitle": "Settings",
+  "adminMainSettingsSubtitle": "Manage salon preferences",
+  "adminMainScheduleTitle": "Schedule",
+  "adminMainScheduleSubtitle": "Manage today's appointments",
+  "adminSelectWorkingDays": "Select Working Days",
+  "adminSelectService": "Select Service",
+  "adminTapToSetLocation": "Tap to set location",
+  "adminLocationSelected": "Location selected",
+  "adminEnterFieldHint": "Enter {label}",
+  "@adminEnterFieldHint": {
+    "description": "Generic text-field hint built from the field's label",
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "adminNotAddedYet": "Not added yet",
+  "adminTitle": "Admin",
+  "adminConfigNotFound": "Admin configuration not found.",
+  "adminNoOpeningTimeSet": "No opening time set",
+  "adminNoClosingTimeSet": "No closing time set",
+  "adminBookingWindowDaysLabel": "{days} Days",
+  "@adminBookingWindowDaysLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "adminSetAdvanceBookingWindow": "Set advance booking window",
+  "adminBusinessHours": "Business Hours",
+  "adminOpening": "Opening",
+  "adminClosing": "Closing",
+  "adminHowFarAheadCanBook": "How Far Ahead Customers Can Book?",
+  "adminAdvanceBookingWindowDays": "Advance Booking Window (Days)",
+  "adminEnterNumberOfDays": "Enter number of days",
+  "adminOffDays": "Off Days",
+  "adminDateAlreadyAddedTitle": "Date Already Added",
+  "adminDateAlreadyAddedMessage": "The selected date is already in the off days list.",
+  "adminNoOffDaysAdded": "No off days added — tap to add",
+  "adminTapToAddMore": "Tap to add more",
+  "adminWorkingDays": "Working Days",
+  "adminNoWorkingDaysSet": "No working days set — tap to select",
+  "adminPopularServices": "Popular Services",
+  "adminSalonLocation": "Salon Location",
+  "adminContactAndSocial": "Contact & Social",
+  "adminPhoneNumber": "Phone Number",
+  "adminWhatsappNumber": "WhatsApp Number",
+  "adminInstagram": "Instagram",
+  "adminInstagramUsername": "Instagram Username",
+  "adminSelectSalonLocation": "Select Salon Location",
+  "servicesAlreadyActiveBookingTitle": "You already have an active booking",
+  "servicesAlreadyActiveBookingMessage": "Please wait until it is completed or cancel it before adding new services.",
+  "servicesAddCategory": "Add Category",
+  "servicesRenameCategory": "Rename Category",
+  "servicesCategoryNameHint": "Category name",
+  "servicesDeleteCategoryTitle": "Delete Category",
+  "servicesDeleteCategoryMessage": "Deleting \"{categoryName}\" will remove every service inside it. This cannot be undone.",
+  "@servicesDeleteCategoryMessage": {
+    "placeholders": {
+      "categoryName": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesCategoryActions": "Category actions",
+  "servicesAddService": "Add Service",
+  "servicesServiceActions": "Service actions",
+  "servicesEditService": "Edit Service",
+  "servicesDeleteService": "Delete Service",
+  "servicesServiceNameHint": "Service name",
+  "servicesPriceOptionalHint": "Price (leave blank for options)",
+  "servicesOptions": "Options",
+  "servicesAddOption": "Add Option",
+  "servicesOptionNameHint": "Option name",
+  "servicesPriceHint": "Price",
+  "servicesDeleteServiceConfirm": "Are you sure you want to delete \"{itemName}\"? This action cannot be undone.",
+  "@servicesDeleteServiceConfirm": {
+    "placeholders": {
+      "itemName": {
+        "type": "String"
+      }
+    }
+  },
+  "servicesManageServices": "Manage Services",
+  "servicesOurServices": "Our Services",
+  "servicesAlreadyInCart": "Already in Cart",
+  "servicesAddedToCart": "Added to Cart",
+  "reqListNothingToShow": "Nothing to show here right now",
+  "reqListAppointments": "Appointments",
+  "reqListRequests": "Requests",
+  "reqListScheduled": "Scheduled",
+  "reqListRecords": "Records",
+  "reqListNoAppointmentsYet": "No appointments yet",
+  "reqListNoRequests": "No requests",
+  "reqListNoScheduledAppointments": "No scheduled appointments",
+  "reqListNoRecordsFound": "No records found",
+  "reqListRequestedServices": "Requested Services",
+  "reqListRejectAppointmentTitle": "Reject Appointment?",
+  "reqListRejectAppointmentConfirm": "Are you sure you want to reject this appointment? This action cannot be undone.",
+  "reqListWantToRescheduleTitle": "Want to reschedule this request ?",
+  "reqListRescheduleHint": "Explain why the appointment needs to be rescheduled and suggest alternative times.",
+  "scheduleTitle": "Schedule",
+  "scheduleServicesLabel": "Services",
+  "scheduleNoServiceDetails": "No service details available.",
+  "scheduleSalonIsClosed": "Salon is Closed",
+  "scheduleScheduledHoliday": "Scheduled Holiday",
+  "scheduleRegularOffDay": "Regular Off-Day",
+  "scheduleNoAppointmentsTitle": "No Appointments",
+  "scheduleNoAppointmentsMessage": "There are no active bookings for this date.",
+  "scheduleNow": "NOW",
+  "pushAppointmentUpdateTitle": "Appointment Update",
+  "pushAppointmentRejectedMessage": "Your appointment request was not accepted."
+}
