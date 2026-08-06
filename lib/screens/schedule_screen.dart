@@ -125,7 +125,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             SizedBox(height: 16.h),
             Text(
               title,
-              style: GoogleFonts.rocknRollOne(
+              style: TextStyle(fontFamily: 'RocknRollOne', 
                 letterSpacing: isMacedonian?-4:0,
                 wordSpacing: isMacedonian?4:0,
                 fontSize: 22.sp,
@@ -135,7 +135,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             SizedBox(height: 6.h),
             Text(
               subtitle,
-              style: GoogleFonts.raleway(
+              style: TextStyle(fontFamily: 'Raleway', 
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w500,
                 color: const Color(0xFF7B4D5A).withOpacity(0.7),
@@ -175,8 +175,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         final isMacedonian =
       Localizations.localeOf(context).languageCode == 'mk';
         final dancingFont = isMacedonian
-        ? GoogleFonts.marckScript()
-        : GoogleFonts.dancingScript();
+        ? TextStyle(fontFamily: 'MarckScript', )
+        : TextStyle(fontFamily: 'DancingScript', );
         return Container(
           padding: EdgeInsets.only(
             left: 16.w,
@@ -231,7 +231,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                     ),
                     child: Text(
                       status.toUpperCase(),
-                      style: GoogleFonts.raleway(
+                      style: TextStyle(fontFamily: 'Raleway', 
                         fontSize: 9.sp,
                         fontWeight: FontWeight.w800,
                         color: _getStatusTextColor(status),
@@ -246,7 +246,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               // Date & time
               Text(
                 DateFormat('EEEE, MMM d • hh:mm a').format(appointmentTime),
-                style: GoogleFonts.overpass(
+                style: TextStyle(fontFamily: 'Overpass', 
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
                   color: _primaryText.withOpacity(0.7),
@@ -257,7 +257,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
               Text(
                 AppLocalizations.of(context)!.mainServiceLabel,
-                style: GoogleFonts.overpass(
+                style: TextStyle(fontFamily: 'Overpass', 
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w600,
                   color: _primaryText.withOpacity(0.7),
@@ -281,7 +281,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                       ? [
                           Text(
                             AppLocalizations.of(context)!.scheduleNoServiceDetails,
-                            style: GoogleFonts.overpass(
+                            style: TextStyle(fontFamily: 'Overpass', 
                               fontSize: 14.sp,
                               fontWeight: FontWeight.w600,
                               color: _primaryText.withOpacity(0.7),
@@ -303,7 +303,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             padding: EdgeInsets.symmetric(vertical: 4.h),
                             child: Text(
                               '- $name',
-                              style: GoogleFonts.overpass(
+                              style: TextStyle(fontFamily: 'Overpass', 
                                 fontSize: 15.sp,
                                 fontWeight: FontWeight.w600,
                                 color: _primaryText,
@@ -321,7 +321,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 children: [
                   Text(
                     "${AppLocalizations.of(context)!.commonTotal}:",
-                    style: GoogleFonts.overpass(
+                    style: TextStyle(fontFamily: 'Overpass', 
                       fontSize: 14.sp,
                       color: _primaryText.withOpacity(0.75),
                     ),
@@ -352,7 +352,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                           : AppLocalizations.of(context)!.commonNotAvailable;
                       return Text(
                         priceText,
-                        style: GoogleFonts.raleway(
+                        style: TextStyle(fontFamily: 'Raleway', 
                           fontSize: 15.sp,
                           fontWeight: FontWeight.w700,
                           color: _primaryText,
@@ -377,8 +377,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     final isMacedonian =
       Localizations.localeOf(context).languageCode == 'mk';
       final dancingFont = isMacedonian
-        ? GoogleFonts.marckScript()
-        : GoogleFonts.dancingScript();
+        ? TextStyle(fontFamily: 'MarckScript', )
+        : TextStyle(fontFamily: 'DancingScript', );
     final String dateStr = _formatDateKey(_selectedDate);
     final startOfDay = DateTime(
       _selectedDate.year,
@@ -506,7 +506,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   'EEEE, MMM d',
   locale.languageCode,
 ).format(_selectedDate),
-                        style: GoogleFonts.raleway(
+                        style: TextStyle(fontFamily: 'Raleway', 
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w700,
                           color: const Color(0xFF7B4D5A),
@@ -685,7 +685,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                                         'hh:mm',
                                                       ).format(appointmentTime),
                                                       style:
-                                                          GoogleFonts.raleway(
+                                                          TextStyle(fontFamily: 'Raleway', 
                                                             fontSize: 20.sp,
                                                             fontWeight:
                                                                 FontWeight.w800,
@@ -700,7 +700,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                                         'a',
                                                       ).format(appointmentTime),
                                                       style:
-                                                          GoogleFonts.raleway(
+                                                          TextStyle(fontFamily: 'Raleway', 
                                                             fontSize: 12.sp,
                                                             fontWeight:
                                                                 FontWeight.w600,
@@ -729,7 +729,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                                         child: Text(
                                                           'NOW',
                                                           style:
-                                                              GoogleFonts.raleway(
+                                                              TextStyle(fontFamily: 'Raleway', 
                                                                 fontSize: 9.sp,
                                                                 fontWeight:
                                                                     FontWeight
@@ -773,7 +773,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                                           Expanded(
                                                             child: Text(
                                                               customerName,
-                                                              style: GoogleFonts.rocknRollOne(
+                                                              style: TextStyle(fontFamily: 'RocknRollOne', 
                                                                 fontSize: 15.sp,
                                                                 color:
                                                                     const Color(
@@ -806,7 +806,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                                             child: Text(
                                                               status
                                                                   .toUpperCase(),
-                                                              style: GoogleFonts.raleway(
+                                                              style: TextStyle(fontFamily: 'Raleway', 
                                                                 fontSize: 9.sp,
                                                                 fontWeight:
                                                                     FontWeight

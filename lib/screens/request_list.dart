@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:saloon_app/l10n/app_localizations.dart';
 import 'package:saloon_app/widgets/app_background.dart';
 import 'package:saloon_app/services/notify_service.dart';
+import 'package:saloon_app/screens/penalty_utils.dart';
 
 const Color _primaryText = Color.fromARGB(255, 119, 83, 92);
 const Color _dialogBg = Color(0xFFF3E0E8);
@@ -32,6 +33,75 @@ class _RequestListState extends State<RequestList> {
   final TextEditingController rescheduledMessage = TextEditingController();
   late String selectedSection;
   late String? selectedStatus;
+  Future<void> _markCompleted({
+    required DocumentReference appointmentRef,
+    required String userId,
+  }) async {
+    final userRef = FirebaseFirestore.instance.collection('users').doc(userId);
+
+    await FirebaseFirestore.instance.runTransaction((transaction) async {
+      final userSnap = await transaction.get(userRef);
+
+      final userData = userSnap.data() as Map<String, dynamic>? ?? {};
+
+      final int currentPoints =
+          (userData['penaltyPoints'] as num?)?.toInt() ?? 0;
+
+      final int newPoints = currentPoints > 0 ? currentPoints - 1 : 0;
+
+      transaction.update(appointmentRef, {
+        'status': 'completed',
+        'completedAt': FieldValue.serverTimestamp(),
+      });
+
+      transaction.set(userRef, {
+        'penaltyPoints': newPoints,
+      }, SetOptions(merge: true));
+    });
+  }
+
+  Future<void> _markAbsent({
+    required DocumentReference appointmentRef,
+    required String userId,
+  }) async {
+    final userRef = FirebaseFirestore.instance.collection('users').doc(userId);
+
+    await FirebaseFirestore.instance.runTransaction((transaction) async {
+      final userSnap = await transaction.get(userRef);
+
+      final userData = userSnap.data() as Map<String, dynamic>? ?? {};
+
+      final int currentPoints =
+          (userData['penaltyPoints'] as num?)?.toInt() ?? 0;
+
+      final int newPoints = currentPoints + noShowPenalty;
+
+      final DateTime? calculatedBlockedUntil = calculateBlockedUntil(newPoints);
+
+      final DateTime? existingBlockedUntil =
+          (userData['blockedUntil'] as Timestamp?)?.toDate();
+
+      DateTime? finalBlockedUntil = existingBlockedUntil;
+
+      if (calculatedBlockedUntil != null &&
+          (existingBlockedUntil == null ||
+              calculatedBlockedUntil.isAfter(existingBlockedUntil))) {
+        finalBlockedUntil = calculatedBlockedUntil;
+      }
+
+      transaction.update(appointmentRef, {
+        'status': 'absent',
+        'absentAt': FieldValue.serverTimestamp(),
+      });
+
+      transaction.set(userRef, {
+        'penaltyPoints': newPoints,
+        'lastPenaltyAt': FieldValue.serverTimestamp(),
+        if (finalBlockedUntil != null)
+          'blockedUntil': Timestamp.fromDate(finalBlockedUntil),
+      }, SetOptions(merge: true));
+    });
+  }
 
   @override
   void initState() {
@@ -157,11 +227,10 @@ class _RequestListState extends State<RequestList> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       label: Text(
-        
         label,
-        style: GoogleFonts.rocknRollOne(
-          letterSpacing: isMacedonian?-4: 0,
-          fontSize:16.sp,
+        style: TextStyle(fontFamily: 'RocknRollOne', 
+          letterSpacing: isMacedonian ? -4 : 0,
+          fontSize: 16.sp,
           color: selected ? Colors.white : _primaryText,
         ),
       ),
@@ -189,7 +258,7 @@ class _RequestListState extends State<RequestList> {
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 2.h),
       label: Text(
         label,
-        style: GoogleFonts.overpass(
+        style: TextStyle(fontFamily: 'Overpass', 
           fontSize: 11.sp,
           fontWeight: FontWeight.w600,
           color: textColor,
@@ -206,8 +275,7 @@ class _RequestListState extends State<RequestList> {
   }
 
   Widget _emptyState(String message) {
-    final isMacedonian =
-      Localizations.localeOf(context).languageCode == 'mk';
+    final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
     return Padding(
       padding: EdgeInsets.only(top: 140.h),
       child: Column(
@@ -218,24 +286,24 @@ class _RequestListState extends State<RequestList> {
             decoration: BoxDecoration(color: _tileBg, shape: BoxShape.circle),
             child: Icon(
               Icons.event_note_outlined,
-              size:36.sp,
+              size: 36.sp,
               color: _accentRose,
             ),
           ),
           SizedBox(height: 18.h),
           Text(
             message,
-            style: GoogleFonts.rocknRollOne(
-              wordSpacing: isMacedonian?4: 0,
-              letterSpacing: isMacedonian?-4: 0,
-              fontSize:18.sp,
+            style: TextStyle(fontFamily: 'RocknRollOne', 
+              wordSpacing: isMacedonian ? 4 : 0,
+              letterSpacing: isMacedonian ? -4 : 0,
+              fontSize: 18.sp,
               color: _primaryText,
             ),
           ),
           SizedBox(height: 6.h),
           Text(
             AppLocalizations.of(context)!.reqListNothingToShow,
-            style: GoogleFonts.overpass(
+            style: TextStyle(fontFamily: 'Overpass', 
               fontSize: 13.sp,
               color: _primaryText.withOpacity(0.6),
             ),
@@ -248,14 +316,13 @@ class _RequestListState extends State<RequestList> {
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context);
-    final isMacedonian =
-      Localizations.localeOf(context).languageCode == 'mk';
-      final dancingFont = isMacedonian
-        ? GoogleFonts.marckScript()
-        : GoogleFonts.dancingScript();
-        final rockFont = isMacedonian
-        ? GoogleFonts.comfortaa(fontWeight: FontWeight.bold)
-        : GoogleFonts.rocknRollOne();
+    final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
+    final dancingFont = isMacedonian
+        ? TextStyle(fontFamily: 'MarckScript', )
+        : TextStyle(fontFamily: 'DancingScript', );
+    final rockFont = isMacedonian
+        ? TextStyle(fontFamily: 'Comfortaa', fontWeight: FontWeight.bold)
+        : TextStyle(fontFamily: 'RocknRollOne', );
     return Scaffold(
       appBar: AppBar(
         iconTheme: const IconThemeData(color: _primaryText),
@@ -292,7 +359,7 @@ class _RequestListState extends State<RequestList> {
             AppLocalizations.of(context)!.reqListAppointments,
             style: dancingFont.copyWith(
               fontSize: 35.sp,
-              fontWeight: isMacedonian?FontWeight.w500:FontWeight.bold,
+              fontWeight: isMacedonian ? FontWeight.w500 : FontWeight.bold,
               color: _primaryText,
             ),
           ),
@@ -360,7 +427,12 @@ class _RequestListState extends State<RequestList> {
                           mainAxisSize: MainAxisSize.min,
                           spacing: 8.w,
                           children: [
-                            _statusChip(label: AppLocalizations.of(context)!.statusPending, statusKey: 'pending'),
+                            _statusChip(
+                              label: AppLocalizations.of(
+                                context,
+                              )!.statusPending,
+                              statusKey: 'pending',
+                            ),
                             _statusChip(
                               label: AppLocalizations.of(
                                 context,
@@ -533,7 +605,9 @@ class _RequestListState extends State<RequestList> {
                                           userName,
                                           style: dancingFont.copyWith(
                                             fontSize: 30.sp,
-                                            fontWeight: isMacedonian?FontWeight.w500:FontWeight.bold,
+                                            fontWeight: isMacedonian
+                                                ? FontWeight.w500
+                                                : FontWeight.bold,
                                             color: _primaryText,
                                           ),
                                         ),
@@ -544,7 +618,7 @@ class _RequestListState extends State<RequestList> {
                                           AppLocalizations.of(
                                             context,
                                           )!.reqListRequestedServices,
-                                          style: GoogleFonts.overpass(
+                                          style: TextStyle(fontFamily: 'Overpass', 
                                             fontSize: 14.sp,
                                             fontWeight: FontWeight.w600,
                                             color: _primaryText.withOpacity(
@@ -592,7 +666,7 @@ class _RequestListState extends State<RequestList> {
                                                   ),
                                                   child: Text(
                                                     '- $name',
-                                                    style: GoogleFonts.overpass(
+                                                    style: TextStyle(fontFamily: 'Overpass', 
                                                       fontSize: 15.sp,
                                                       fontWeight:
                                                           FontWeight.w600,
@@ -612,7 +686,7 @@ class _RequestListState extends State<RequestList> {
                                           children: [
                                             Text(
                                               "${AppLocalizations.of(context)!.commonTotal}:",
-                                              style: GoogleFonts.overpass(
+                                              style: TextStyle(fontFamily: 'Overpass', 
                                                 fontSize: 14.sp,
                                                 color: _primaryText.withOpacity(
                                                   0.75,
@@ -665,7 +739,7 @@ class _RequestListState extends State<RequestList> {
                                                       )!.commonNotAvailable;
                                                 return Text(
                                                   priceText,
-                                                  style: GoogleFonts.raleway(
+                                                  style: TextStyle(fontFamily: 'Raleway', 
                                                     fontSize: 15.sp,
                                                     fontWeight: FontWeight.w700,
                                                     color: _primaryText,
@@ -703,7 +777,7 @@ class _RequestListState extends State<RequestList> {
                                                             AppLocalizations.of(
                                                               context,
                                                             )!.reqListRejectAppointmentTitle,
-                                                            style: GoogleFonts.rocknRollOne(
+                                                            style: TextStyle(fontFamily: 'RocknRollOne', 
                                                               color:
                                                                   _primaryText,
                                                               fontSize: 19.sp,
@@ -713,7 +787,7 @@ class _RequestListState extends State<RequestList> {
                                                             AppLocalizations.of(
                                                               context,
                                                             )!.reqListRejectAppointmentConfirm,
-                                                            style: GoogleFonts.overpass(
+                                                            style: TextStyle(fontFamily: 'Overpass', 
                                                               color:
                                                                   _primaryText,
                                                               fontSize: 15.sp,
@@ -727,8 +801,10 @@ class _RequestListState extends State<RequestList> {
                                                                     false,
                                                                   ),
                                                               child: Text(
-                                                                AppLocalizations.of(context)!.commonCancel,
-                                                                style: GoogleFonts.overpass(
+                                                                AppLocalizations.of(
+                                                                  context,
+                                                                )!.commonCancel,
+                                                                style: TextStyle(fontFamily: 'Overpass', 
                                                                   color:
                                                                       _primaryText,
                                                                   fontWeight:
@@ -754,7 +830,7 @@ class _RequestListState extends State<RequestList> {
                                                                 AppLocalizations.of(
                                                                   context,
                                                                 )!.actionReject,
-                                                                style: GoogleFonts.overpass(
+                                                                style: TextStyle(fontFamily: 'Overpass', 
                                                                   color: Colors
                                                                       .white,
                                                                   fontWeight:
@@ -806,7 +882,7 @@ class _RequestListState extends State<RequestList> {
                                                     AppLocalizations.of(
                                                       context,
                                                     )!.actionReject,
-                                                    style: GoogleFonts.overpass(
+                                                    style: TextStyle(fontFamily: 'Overpass', 
                                                       fontSize: 10.sp,
                                                       fontWeight:
                                                           FontWeight.bold,
@@ -838,7 +914,10 @@ class _RequestListState extends State<RequestList> {
                                                               context,
                                                             )!.reqListWantToRescheduleTitle,
                                                             style: rockFont.copyWith(
-                                                              fontSize:isMacedonian? 18.sp: 20.sp,
+                                                              fontSize:
+                                                                  isMacedonian
+                                                                  ? 18.sp
+                                                                  : 20.sp,
                                                               color:
                                                                   _primaryText,
                                                             ),
@@ -852,7 +931,7 @@ class _RequestListState extends State<RequestList> {
                                                                 controller:
                                                                     rescheduledMessage,
                                                                 maxLines: 4,
-                                                                style: GoogleFonts.overpass(
+                                                                style: TextStyle(fontFamily: 'Overpass', 
                                                                   color:
                                                                       _primaryText,
                                                                 ),
@@ -869,7 +948,7 @@ class _RequestListState extends State<RequestList> {
                                                                         BorderSide
                                                                             .none,
                                                                   ),
-                                                                  hintStyle: GoogleFonts.overpass(
+                                                                  hintStyle: TextStyle(fontFamily: 'Overpass', 
                                                                     fontSize:
                                                                         12.sp,
                                                                     color: _primaryText
@@ -915,7 +994,7 @@ class _RequestListState extends State<RequestList> {
                                                                         AppLocalizations.of(
                                                                           context,
                                                                         )!.commonCancel,
-                                                                        style: GoogleFonts.overpass(
+                                                                        style: TextStyle(fontFamily: 'Overpass', 
                                                                           fontWeight:
                                                                               FontWeight.bold,
                                                                           color:
@@ -967,7 +1046,7 @@ class _RequestListState extends State<RequestList> {
                                                                         AppLocalizations.of(
                                                                           context,
                                                                         )!.commonSend,
-                                                                        style: GoogleFonts.overpass(
+                                                                        style: TextStyle(fontFamily: 'Overpass', 
                                                                           fontWeight:
                                                                               FontWeight.bold,
                                                                           color:
@@ -999,7 +1078,7 @@ class _RequestListState extends State<RequestList> {
                                                     AppLocalizations.of(
                                                       context,
                                                     )!.actionReschedule,
-                                                    style: GoogleFonts.overpass(
+                                                    style: TextStyle(fontFamily: 'Overpass', 
                                                       fontSize: 10.sp,
                                                       fontWeight:
                                                           FontWeight.bold,
@@ -1046,7 +1125,7 @@ class _RequestListState extends State<RequestList> {
                                                     AppLocalizations.of(
                                                       context,
                                                     )!.actionApprove,
-                                                    style: GoogleFonts.overpass(
+                                                    style: TextStyle(fontFamily: 'Overpass', 
                                                       fontSize: 10.sp,
                                                       fontWeight:
                                                           FontWeight.bold,
@@ -1062,19 +1141,17 @@ class _RequestListState extends State<RequestList> {
                                             children: [
                                               Expanded(
                                                 child: OutlinedButton(
-                                                  onPressed: () {
-                                                    FirebaseFirestore.instance
-                                                        .collection(
-                                                          'appointments',
-                                                        )
-                                                        .doc(
-                                                          visibleDocs[index].id,
-                                                        )
-                                                        .update({
-                                                          'status': 'completed',
-                                                          'completedAt':
-                                                              FieldValue.serverTimestamp(),
-                                                        });
+                                                  onPressed: () async {
+                                                    await _markCompleted(
+                                                      appointmentRef:
+                                                          visibleDocs[index]
+                                                              .reference,
+                                                      userId: userId,
+                                                    );
+
+                                                    if (mounted) {
+                                                      Navigator.pop(context);
+                                                    }
                                                   },
                                                   style: OutlinedButton.styleFrom(
                                                     side: BorderSide(
@@ -1091,7 +1168,7 @@ class _RequestListState extends State<RequestList> {
                                                     AppLocalizations.of(
                                                       context,
                                                     )!.actionComplete,
-                                                    style: GoogleFonts.overpass(
+                                                    style: TextStyle(fontFamily: 'Overpass', 
                                                       fontWeight:
                                                           FontWeight.bold,
                                                       color: _primaryText,
@@ -1102,19 +1179,17 @@ class _RequestListState extends State<RequestList> {
                                               SizedBox(width: 10.w),
                                               Expanded(
                                                 child: OutlinedButton(
-                                                  onPressed: () {
-                                                    FirebaseFirestore.instance
-                                                        .collection(
-                                                          'appointments',
-                                                        )
-                                                        .doc(
-                                                          visibleDocs[index].id,
-                                                        )
-                                                        .update({
-                                                          'status': 'absent',
-                                                          'absentAt':
-                                                              FieldValue.serverTimestamp(),
-                                                        });
+                                                  onPressed: () async {
+                                                    await _markAbsent(
+                                                      appointmentRef:
+                                                          visibleDocs[index]
+                                                              .reference,
+                                                      userId: userId,
+                                                    );
+
+                                                    if (mounted) {
+                                                      Navigator.pop(context);
+                                                    }
                                                   },
                                                   style: OutlinedButton.styleFrom(
                                                     side: BorderSide(
@@ -1131,7 +1206,7 @@ class _RequestListState extends State<RequestList> {
                                                     AppLocalizations.of(
                                                       context,
                                                     )!.statusAbsent,
-                                                    style: GoogleFonts.overpass(
+                                                    style: TextStyle(fontFamily: 'Overpass', 
                                                       fontWeight:
                                                           FontWeight.bold,
                                                       color: _primaryText,
@@ -1160,7 +1235,7 @@ class _RequestListState extends State<RequestList> {
                                                             AppLocalizations.of(
                                                               context,
                                                             )!.reqListWantToRescheduleTitle,
-                                                            style: GoogleFonts.rocknRollOne(
+                                                            style: TextStyle(fontFamily: 'RocknRollOne', 
                                                               fontSize: 20.sp,
                                                               color:
                                                                   _primaryText,
@@ -1175,7 +1250,7 @@ class _RequestListState extends State<RequestList> {
                                                                 controller:
                                                                     rescheduledMessage,
                                                                 maxLines: 4,
-                                                                style: GoogleFonts.overpass(
+                                                                style: TextStyle(fontFamily: 'Overpass', 
                                                                   color:
                                                                       _primaryText,
                                                                 ),
@@ -1192,7 +1267,7 @@ class _RequestListState extends State<RequestList> {
                                                                         BorderSide
                                                                             .none,
                                                                   ),
-                                                                  hintStyle: GoogleFonts.overpass(
+                                                                  hintStyle: TextStyle(fontFamily: 'Overpass', 
                                                                     fontSize:
                                                                         12.sp,
                                                                     color: _primaryText
@@ -1238,7 +1313,7 @@ class _RequestListState extends State<RequestList> {
                                                                         AppLocalizations.of(
                                                                           context,
                                                                         )!.commonCancel,
-                                                                        style: GoogleFonts.overpass(
+                                                                        style: TextStyle(fontFamily: 'Overpass', 
                                                                           fontWeight:
                                                                               FontWeight.bold,
                                                                           color:
@@ -1290,7 +1365,7 @@ class _RequestListState extends State<RequestList> {
                                                                         AppLocalizations.of(
                                                                           context,
                                                                         )!.commonSend,
-                                                                        style: GoogleFonts.overpass(
+                                                                        style: TextStyle(fontFamily: 'Overpass', 
                                                                           fontWeight:
                                                                               FontWeight.bold,
                                                                           color:
@@ -1322,7 +1397,7 @@ class _RequestListState extends State<RequestList> {
                                                     AppLocalizations.of(
                                                       context,
                                                     )!.actionReschedule,
-                                                    style: GoogleFonts.overpass(
+                                                    style: TextStyle(fontFamily: 'Overpass', 
                                                       fontWeight:
                                                           FontWeight.bold,
                                                       color: _primaryText,
@@ -1384,7 +1459,6 @@ class _RequestListState extends State<RequestList> {
                                                 overflow: TextOverflow.ellipsis,
                                               ),
                                             ),
-                                            
                                           ],
                                         ),
                                         SizedBox(height: 6.h),
@@ -1400,7 +1474,7 @@ class _RequestListState extends State<RequestList> {
                                             SizedBox(width: 5.w),
                                             Text(
                                               '${dt.day}/${dt.month}/${dt.year} • ${time.format(context)}',
-                                              style: GoogleFonts.raleway(
+                                              style: TextStyle(fontFamily: 'Raleway', 
                                                 fontSize: 13.sp,
                                                 color: _primaryText.withOpacity(
                                                   0.75,
@@ -1418,21 +1492,13 @@ class _RequestListState extends State<RequestList> {
                                               children: [
                                                 Expanded(
                                                   child: ElevatedButton(
-                                                    onPressed: () {
-                                                      FirebaseFirestore.instance
-                                                          .collection(
-                                                            'appointments',
-                                                          )
-                                                          .doc(
+                                                    onPressed: () async {
+                                                      await _markCompleted(
+                                                        appointmentRef:
                                                             visibleDocs[index]
-                                                                .id,
-                                                          )
-                                                          .update({
-                                                            'status':
-                                                                'completed',
-                                                            'completedAt':
-                                                                FieldValue.serverTimestamp(),
-                                                          });
+                                                                .reference,
+                                                        userId: userId,
+                                                      );
                                                     },
                                                     style: ElevatedButton.styleFrom(
                                                       backgroundColor:
@@ -1452,7 +1518,7 @@ class _RequestListState extends State<RequestList> {
                                                         context,
                                                       )!.statusCompleted,
                                                       style:
-                                                          GoogleFonts.overpass(
+                                                          TextStyle(fontFamily: 'Overpass', 
                                                             fontWeight:
                                                                 FontWeight.bold,
                                                             fontSize: 13.sp,
@@ -1466,20 +1532,13 @@ class _RequestListState extends State<RequestList> {
                                                 SizedBox(width: 8.w),
                                                 Expanded(
                                                   child: ElevatedButton(
-                                                    onPressed: () {
-                                                      FirebaseFirestore.instance
-                                                          .collection(
-                                                            'appointments',
-                                                          )
-                                                          .doc(
+                                                    onPressed: () async {
+                                                      await _markAbsent(
+                                                        appointmentRef:
                                                             visibleDocs[index]
-                                                                .id,
-                                                          )
-                                                          .update({
-                                                            'status': 'absent',
-                                                            'absentAt':
-                                                                FieldValue.serverTimestamp(),
-                                                          });
+                                                                .reference,
+                                                        userId: userId,
+                                                      );
                                                     },
                                                     style: ElevatedButton.styleFrom(
                                                       backgroundColor:
@@ -1495,9 +1554,11 @@ class _RequestListState extends State<RequestList> {
                                                       ),
                                                     ),
                                                     child: Text(
-                                                      AppLocalizations.of(context)!.statusAbsent,
+                                                      AppLocalizations.of(
+                                                        context,
+                                                      )!.statusAbsent,
                                                       style:
-                                                          GoogleFonts.overpass(
+                                                          TextStyle(fontFamily: 'Overpass', 
                                                             fontWeight:
                                                                 FontWeight.bold,
                                                             fontSize: 13.sp,

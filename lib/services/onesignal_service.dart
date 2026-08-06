@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:saloon_app/l10n/app_localizations.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+
+import 'package:saloon_app/services/onesignal_web_stub.dart'
+    if (dart.library.js_interop) 'package:saloon_app/services/onesignal_web.dart';
 
 class OneSignalService {
   static final OneSignalService _instance = OneSignalService._internal();
@@ -11,24 +15,43 @@ class OneSignalService {
   bool _isInitialized = false;
 
   void initialize(String appId) {
+    if (kIsWeb) return;
     if (_isInitialized) return;
+
     OneSignal.initialize(appId);
     _isInitialized = true;
   }
 
   void login(String firebaseUid) {
+    if (kIsWeb) {
+      webOneSignalLogin(firebaseUid);
+      return;
+    }
+
     OneSignal.login(firebaseUid);
   }
 
   void logout() {
+    if (kIsWeb) {
+      webOneSignalLogout();
+      return;
+    }
+
     OneSignal.logout();
   }
 
-  Future<bool> requestPermission() {
+  Future<bool> requestPermission() async {
+    if (kIsWeb) {
+      webOneSignalRequestPermission();
+      return true;
+    }
+
     return OneSignal.Notifications.requestPermission(true);
   }
 
   void setupClickListener(GlobalKey<NavigatorState> navigatorKey) {
+    if (kIsWeb) return;
+
     OneSignal.Notifications.addClickListener((event) {
       final data = event.notification.additionalData;
       final type = data?['type'] as String?;
@@ -60,14 +83,14 @@ class OneSignalService {
               ),
               title: Text(
                 AppLocalizations.of(context)!.pushAppointmentUpdateTitle,
-                style: GoogleFonts.overpass(
+                style: TextStyle(fontFamily: 'Overpass', 
                   color: const Color.fromARGB(255, 119, 83, 92),
                   fontWeight: FontWeight.bold,
                 ),
               ),
               content: Text(
                 AppLocalizations.of(context)!.pushAppointmentRejectedMessage,
-                style: GoogleFonts.overpass(
+                style: TextStyle(fontFamily: 'Overpass', 
                   color: const Color.fromARGB(255, 119, 83, 92),
                 ),
               ),
@@ -76,7 +99,7 @@ class OneSignalService {
                   onPressed: () => Navigator.pop(context),
                   child: Text(
                     AppLocalizations.of(context)!.commonOk,
-                    style: GoogleFonts.overpass(
+                    style: TextStyle(fontFamily: 'Overpass', 
                       color: const Color.fromARGB(255, 119, 83, 92),
                       fontWeight: FontWeight.bold,
                     ),

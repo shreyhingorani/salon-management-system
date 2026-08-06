@@ -1,4 +1,4 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -106,7 +106,7 @@ class _FindUsHereState extends State<FindUsHere> {
         content: Text(
           message,
           textAlign: TextAlign.center,
-          style: GoogleFonts.rocknRollOne(fontSize: 15.sp, color: _textColor),
+          style: TextStyle(fontFamily: 'RocknRollOne', fontSize: 15.sp, color: _textColor),
         ),
       ),
     );
@@ -134,7 +134,7 @@ class _FindUsHereState extends State<FindUsHere> {
       padding: EdgeInsets.only(bottom: 10.h),
       child: Text(
         title,
-        style: GoogleFonts.overpass(
+        style: TextStyle(fontFamily: 'Overpass', 
           fontSize: 20.sp,
           fontWeight: FontWeight.w700,
           color: _textColor,
@@ -171,7 +171,7 @@ class _FindUsHereState extends State<FindUsHere> {
               Expanded(
                 child: Text(
                   label,
-                  style: GoogleFonts.overpass(
+                  style: TextStyle(fontFamily: 'Overpass', 
                     fontSize: 18.sp,
                     color: _textColor,
                     fontWeight: FontWeight.w600,
@@ -224,7 +224,7 @@ class _FindUsHereState extends State<FindUsHere> {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.overpass(
+                      style: TextStyle(fontFamily: 'Overpass', 
                         fontSize: 17.sp,
                         fontWeight: FontWeight.w700,
                         color: _textColor,
@@ -234,7 +234,7 @@ class _FindUsHereState extends State<FindUsHere> {
                     Text(
                       subtitle,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.raleway(
+                      style: TextStyle(fontFamily: 'Raleway', 
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w500,
                         color: _textColor.withOpacity(0.75),
@@ -262,7 +262,7 @@ class _FindUsHereState extends State<FindUsHere> {
           Expanded(
             child: Text(
               address,
-              style: GoogleFonts.raleway(
+              style: TextStyle(fontFamily: 'Raleway', 
                 fontSize: 15.sp,
                 fontWeight: FontWeight.w600,
                 color: _textColor.withOpacity(0.85),
@@ -277,7 +277,7 @@ class _FindUsHereState extends State<FindUsHere> {
 
   Widget _buildHoursPill(String? openingTime, String? closingTime) {
     final String label = (openingTime != null && closingTime != null)
-        ? '$openingTime  –  $closingTime'
+        ? '$openingTime  �  $closingTime'
         : (openingTime ?? closingTime ?? '');
 
     return Container(
@@ -289,7 +289,7 @@ class _FindUsHereState extends State<FindUsHere> {
       ),
       child: Text(
         label,
-        style: GoogleFonts.raleway(
+        style: TextStyle(fontFamily: 'Raleway', 
           fontSize: 15.sp,
           fontWeight: FontWeight.w600,
           color: _textColor,
@@ -311,7 +311,7 @@ class _FindUsHereState extends State<FindUsHere> {
       ),
       child: Text(
         label,
-        style: GoogleFonts.raleway(
+        style: TextStyle(fontFamily: 'Raleway', 
           fontSize: 13.sp,
           fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
           color: isActive ? _textColor : _textColor.withOpacity(0.35),
@@ -359,7 +359,7 @@ class _FindUsHereState extends State<FindUsHere> {
                 SizedBox(width: 8.w),
                 Text(
                   AppLocalizations.of(context)!.findUsBusinessHours,
-                  style: GoogleFonts.overpass(
+                  style: TextStyle(fontFamily: 'Overpass', 
                     fontSize: 17.sp,
                     fontWeight: FontWeight.w700,
                     color: _textColor,
@@ -465,7 +465,7 @@ class _FindUsHereState extends State<FindUsHere> {
                 SizedBox(height: 12.h),
                 Text(
                   title,
-                  style: GoogleFonts.overpass(
+                  style: TextStyle(fontFamily: 'Overpass', 
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w700,
                     color: _textColor,
@@ -475,7 +475,7 @@ class _FindUsHereState extends State<FindUsHere> {
                 Text(
                   subtitle,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.raleway(
+                  style: TextStyle(fontFamily: 'Raleway', 
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w500,
                     color: _textColor.withOpacity(0.75),
@@ -508,7 +508,7 @@ class _FindUsHereState extends State<FindUsHere> {
             Expanded(
               child: Text(
                 AppLocalizations.of(context)!.findUsContactNotConfigured,
-                style: GoogleFonts.raleway(
+                style: TextStyle(fontFamily: 'Raleway', 
                   fontSize: 15.sp,
                   fontWeight: FontWeight.w500,
                   color: _textColor.withOpacity(0.85),
@@ -540,7 +540,7 @@ class _FindUsHereState extends State<FindUsHere> {
             Expanded(
               child: Text(
                 AppLocalizations.of(context)!.findUsDirectionsPlaceholder,
-                style: GoogleFonts.raleway(
+                style: TextStyle(fontFamily: 'Raleway', 
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
                   color: _textColor.withOpacity(0.8),
@@ -558,11 +558,11 @@ class _FindUsHereState extends State<FindUsHere> {
   Widget build(BuildContext context) {
     final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
     final dancingFont = isMacedonian
-        ? GoogleFonts.marckScript()
-        : GoogleFonts.dancingScript();
+        ? TextStyle(fontFamily: 'MarckScript', )
+        : TextStyle(fontFamily: 'DancingScript', );
     final rockFont = isMacedonian
-        ? GoogleFonts.comfortaa()
-        : GoogleFonts.rocknRollOne();
+        ? TextStyle(fontFamily: 'Comfortaa', )
+        : TextStyle(fontFamily: 'RocknRollOne', );
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
@@ -624,7 +624,7 @@ class _FindUsHereState extends State<FindUsHere> {
                   child: Text(
                     AppLocalizations.of(context)!.findUsLoadError,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.raleway(
+                    style: TextStyle(fontFamily: 'Raleway', 
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w500,
                       color: _textColor,

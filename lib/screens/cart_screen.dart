@@ -38,16 +38,21 @@ class _CartScreenState extends State<CartScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.sp),
         ),
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width > 600
+              ? 500
+              : double.infinity,
+        ),
         title: Text(
           AppLocalizations.of(context)!.cartCancelAppointmentTitle,
-          style: GoogleFonts.overpass(
+          style: TextStyle(fontFamily: 'Overpass', 
             color: const Color.fromARGB(255, 119, 83, 92),
             fontWeight: FontWeight.bold,
           ),
         ),
         content: Text(
           message,
-          style: GoogleFonts.overpass(
+          style: TextStyle(fontFamily: 'Overpass', 
             color: const Color.fromARGB(255, 119, 83, 92),
           ),
         ),
@@ -57,7 +62,7 @@ class _CartScreenState extends State<CartScreen> {
             onPressed: () => Navigator.pop(context, false),
             child: Text(
               AppLocalizations.of(context)!.cartKeepBooking,
-              style: GoogleFonts.overpass(
+              style: TextStyle(fontFamily: 'Overpass', 
                 color: const Color.fromARGB(255, 119, 83, 92),
                 fontWeight: FontWeight.bold,
               ),
@@ -67,7 +72,7 @@ class _CartScreenState extends State<CartScreen> {
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               AppLocalizations.of(context)!.cartConfirmCancellation,
-              style: GoogleFonts.overpass(
+              style: TextStyle(fontFamily: 'Overpass', 
                 color: const Color.fromARGB(255, 119, 83, 92),
                 fontWeight: FontWeight.bold,
               ),
@@ -144,31 +149,36 @@ class _CartScreenState extends State<CartScreen> {
     }
 
     List<TimeOfDay> generateTimes(String start, String end) {
-      final startTime = TimeOfDay(
-        hour: int.parse(start.split(":")[0]),
-        minute: int.parse(start.split(":")[1]),
-      );
-      final endTime = TimeOfDay(
-        hour: int.parse(end.split(":")[0]),
-        minute: int.parse(end.split(":")[1]),
-      );
-      List<TimeOfDay> times = [];
-      for (int i = startTime.hour; i <= endTime.hour; i++) {
-        for (int j = 0; j < 60; j += 30) {
-          times.add(TimeOfDay(hour: i, minute: j));
-        }
+      final startParts = start.split(':');
+      final endParts = end.split(':');
+
+      int currentMinutes =
+          int.parse(startParts[0]) * 60 + int.parse(startParts[1]);
+
+      final int endMinutes =
+          int.parse(endParts[0]) * 60 + int.parse(endParts[1]);
+
+      final List<TimeOfDay> times = [];
+
+      while (currentMinutes <= endMinutes) {
+        times.add(
+          TimeOfDay(hour: currentMinutes ~/ 60, minute: currentMinutes % 60),
+        );
+
+        currentMinutes += 30;
       }
+
       return times;
     }
 
     final uid = FirebaseAuth.instance.currentUser!.uid;
     final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
     final dancingFont = isMacedonian
-        ? GoogleFonts.marckScript()
-        : GoogleFonts.dancingScript();
+        ? TextStyle(fontFamily: 'MarckScript', )
+        : TextStyle(fontFamily: 'DancingScript', );
     final rockFont = isMacedonian
-        ? GoogleFonts.comfortaa(fontWeight: FontWeight.bold)
-        : GoogleFonts.rocknRollOne();
+        ? TextStyle(fontFamily: 'Comfortaa', fontWeight: FontWeight.bold)
+        : TextStyle(fontFamily: 'RocknRollOne', );
     return Scaffold(
       backgroundColor: const Color(0xFFFAE7F8),
       appBar: AppBar(
@@ -256,10 +266,14 @@ class _CartScreenState extends State<CartScreen> {
             }
             bool isPastActiveAppointment = false;
             if (hasActiveBooking && !needsReschedule) {
-              final Timestamp apptTs = bookingDoc!.get('appointmentAt');
-              isPastActiveAppointment = apptTs.toDate().isBefore(
-                DateTime.now(),
-              );
+              final String bookingStatus =
+                  (bookingDoc!.data() as Map<String, dynamic>)['status'];
+              if (bookingStatus == 'approved') {
+                final Timestamp apptTs = bookingDoc!.get('appointmentAt');
+                isPastActiveAppointment = apptTs.toDate().isBefore(
+                  DateTime.now(),
+                );
+              }
             }
             final bool showApprovedBanner =
                 hasActiveBooking &&
@@ -305,7 +319,7 @@ class _CartScreenState extends State<CartScreen> {
                         ),
                         Text(
                           AppLocalizations.of(context)!.cartEmptyPlaceholder,
-                          style: GoogleFonts.overpass(
+                          style: TextStyle(fontFamily: 'Overpass', 
                             color: Color.fromARGB(255, 119, 83, 92),
                             fontSize: 30.sp,
                           ),
@@ -398,7 +412,7 @@ class _CartScreenState extends State<CartScreen> {
                                     AppLocalizations.of(
                                       context,
                                     )!.cartMessageFromSalon,
-                                    style: GoogleFonts.raleway(
+                                    style: TextStyle(fontFamily: 'Raleway', 
                                       fontSize: 15.sp,
                                       color: const Color.fromARGB(
                                         255,
@@ -414,7 +428,7 @@ class _CartScreenState extends State<CartScreen> {
                                         AppLocalizations.of(
                                           context,
                                         )!.cartSalonRequestedNewTime,
-                                    style: GoogleFonts.raleway(
+                                    style: TextStyle(fontFamily: 'Raleway', 
                                       fontSize: 15.sp,
                                       color: const Color.fromARGB(
                                         255,
@@ -432,7 +446,7 @@ class _CartScreenState extends State<CartScreen> {
                                     AppLocalizations.of(
                                       context,
                                     )!.cartChooseNewDateTime,
-                                    style: GoogleFonts.raleway(
+                                    style: TextStyle(fontFamily: 'Raleway', 
                                       fontSize: 13.sp,
                                       fontWeight: FontWeight.w500,
                                       color: const Color.fromARGB(
@@ -481,7 +495,7 @@ class _CartScreenState extends State<CartScreen> {
                                       AppLocalizations.of(
                                         context,
                                       )!.cartAppointmentApproved,
-                                      style: GoogleFonts.rocknRollOne(
+                                      style: TextStyle(fontFamily: 'RocknRollOne', 
                                         fontSize: 15.sp,
                                         color: const Color(0xFF4C7A5A),
                                       ),
@@ -571,7 +585,7 @@ class _CartScreenState extends State<CartScreen> {
                                     child: ListTile(
                                       title: Text(
                                         name,
-                                        style: GoogleFonts.raleway(
+                                        style: TextStyle(fontFamily: 'Raleway', 
                                           fontSize: 20.sp,
                                           color: Color.fromARGB(
                                             255,
@@ -591,7 +605,7 @@ class _CartScreenState extends State<CartScreen> {
                                                       .length
                                           ? Text(
                                               '$price',
-                                              style: GoogleFonts.raleway(
+                                              style: TextStyle(fontFamily: 'Raleway', 
                                                 fontSize: 18.sp,
                                                 color: Color.fromARGB(
                                                   245,
@@ -606,7 +620,7 @@ class _CartScreenState extends State<CartScreen> {
                                               children: [
                                                 Text(
                                                   '${itemData['options'][optionIndex]['key']}',
-                                                  style: GoogleFonts.raleway(
+                                                  style: TextStyle(fontFamily: 'Raleway', 
                                                     fontSize: 18.sp,
                                                     color: Color.fromARGB(
                                                       245,
@@ -637,7 +651,7 @@ class _CartScreenState extends State<CartScreen> {
                                                 Text(
                                                   itemData['options'][optionIndex]['price']
                                                       .toString(),
-                                                  style: GoogleFonts.raleway(
+                                                  style: TextStyle(fontFamily: 'Raleway', 
                                                     fontSize: 18.sp,
                                                     color: Color.fromARGB(
                                                       245,
@@ -698,73 +712,444 @@ class _CartScreenState extends State<CartScreen> {
                             horizontal: 15.w,
                             vertical: 10.h,
                           ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              StreamBuilder(
-                                stream: FirebaseFirestore.instance
-                                    .collectionGroup('items')
-                                    .snapshots(),
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final cardWidth =
+                                  (constraints.maxWidth - 20.w) / 3;
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  StreamBuilder(
+                                    stream: FirebaseFirestore.instance
+                                        .collectionGroup('items')
+                                        .snapshots(),
 
-                                builder: (context, snapshot) {
-                                  if (snapshot.hasError) {
-                                    return Center(
-                                      child: Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.cartErrorCalculatingTotal,
-                                      ),
-                                    );
-                                  }
-                                  if (!snapshot.hasData) {
-                                    return Center(
-                                      child: const CircularProgressIndicator(),
-                                    );
-                                  }
+                                    builder: (context, snapshot) {
+                                      if (snapshot.hasError) {
+                                        return Center(
+                                          child: Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            )!.cartErrorCalculatingTotal,
+                                          ),
+                                        );
+                                      }
+                                      if (!snapshot.hasData) {
+                                        return Center(
+                                          child:
+                                              const CircularProgressIndicator(),
+                                        );
+                                      }
 
-                                  double total = 0;
+                                      double total = 0;
 
-                                  for (final cartItem in cart) {
-                                    final docs = snapshot.data!.docs.where(
-                                      (d) =>
-                                          d.reference.path ==
-                                          cartItem['itemPath'],
-                                    );
-                                    if (docs.isNotEmpty) {
-                                      final doc = docs.first;
-                                      final data = doc.data();
-                                      final int? optionIndex =
-                                          cartItem['optionIndex'];
+                                      for (final cartItem in cart) {
+                                        final docs = snapshot.data!.docs.where(
+                                          (d) =>
+                                              d.reference.path ==
+                                              cartItem['itemPath'],
+                                        );
+                                        if (docs.isNotEmpty) {
+                                          final doc = docs.first;
+                                          final data = doc.data();
+                                          final int? optionIndex =
+                                              cartItem['optionIndex'];
 
-                                      if (optionIndex == null) {
-                                        final itemPrice = data['price'];
-                                        if (itemPrice != null) {
-                                          total += (itemPrice as num)
-                                              .toDouble();
-                                        }
-                                      } else {
-                                        final options = data['options'];
-                                        if (options is List &&
-                                            optionIndex < options.length) {
-                                          final optionPrice =
-                                              options[optionIndex]['price'];
-                                          if (optionPrice != null) {
-                                            total += (optionPrice as num)
-                                                .toDouble();
+                                          if (optionIndex == null) {
+                                            final itemPrice = data['price'];
+                                            if (itemPrice != null) {
+                                              total += (itemPrice as num)
+                                                  .toDouble();
+                                            }
+                                          } else {
+                                            final options = data['options'];
+                                            if (options is List &&
+                                                optionIndex < options.length) {
+                                              final optionPrice =
+                                                  options[optionIndex]['price'];
+                                              if (optionPrice != null) {
+                                                total += (optionPrice as num)
+                                                    .toDouble();
+                                              }
+                                            }
                                           }
                                         }
                                       }
-                                    }
-                                  }
-                                  return SizedBox(
-                                    height: 0.12.sh,
-                                    width: 0.24.sw,
-                                    child: Container(
-                                      padding: EdgeInsets.only(
-                                        top: 10.h,
-                                        bottom: 11.h,
+                                      return SizedBox(
+                                        height: 100.h,
+                                        width: cardWidth,
+                                        child: Container(
+                                          padding: EdgeInsets.only(
+                                            top: 10.h,
+                                            bottom: 11.h,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: _ctTileBg,
+                                            borderRadius: BorderRadius.circular(
+                                              16.r,
+                                            ),
+                                            border: Border.all(
+                                              color: _ctCardBorder,
+                                              width: 0.8.w,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: _ctPrimaryText
+                                                    .withOpacity(0.05),
+                                                blurRadius: 8,
+                                                offset: const Offset(0, 3),
+                                              ),
+                                            ],
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                AppLocalizations.of(
+                                                  context,
+                                                )!.commonTotal,
+                                                style: rockFont.copyWith(
+                                                  fontSize: isMacedonian
+                                                      ? 20.sp
+                                                      : 25.sp,
+                                                  color: Color.fromARGB(
+                                                    255,
+                                                    119,
+                                                    83,
+                                                    92,
+                                                  ),
+                                                ),
+                                              ),
+                                              Divider(
+                                                height: 4.h,
+                                                color: Color.fromARGB(
+                                                  255,
+                                                  119,
+                                                  83,
+                                                  92,
+                                                ),
+                                              ),
+                                              Padding(
+                                                padding: EdgeInsets.only(
+                                                  top: 7.h,
+                                                ),
+                                                child: Text(
+                                                  total.toStringAsFixed(2),
+                                                  style:
+                                                      TextStyle(fontFamily: 'RocknRollOne', 
+                                                        fontSize: 15.sp,
+                                                        color:
+                                                            const Color.fromARGB(
+                                                              245,
+                                                              178,
+                                                              131,
+                                                              155,
+                                                            ),
+                                                      ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  SizedBox(width: 10.w),
+                                  Container(
+                                    height: 100.h,
+                                    width: cardWidth,
+                                    decoration: BoxDecoration(
+                                      color: _ctTileBg,
+                                      borderRadius: BorderRadius.circular(16.r),
+                                      border: Border.all(
+                                        color: _ctCardBorder,
+                                        width: 0.8.w,
                                       ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: _ctPrimaryText.withOpacity(
+                                            0.05,
+                                          ),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        Padding(
+                                          padding: EdgeInsets.only(top: 10.h),
+                                          child: Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            )!.cartDateLabel,
+                                            style: rockFont.copyWith(
+                                              fontSize: isMacedonian
+                                                  ? 20.sp
+                                                  : 25.sp,
+                                              color: const Color.fromARGB(
+                                                255,
+                                                119,
+                                                83,
+                                                92,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        Divider(
+                                          height: 4.h,
+                                          color: Color.fromARGB(
+                                            255,
+                                            119,
+                                            83,
+                                            92,
+                                          ),
+                                        ),
+                                        FittedBox(
+                                          child: TextButton(
+                                            style: TextButton.styleFrom(
+                                              padding: EdgeInsets.only(
+                                                top: 10.h,
+                                              ),
+                                              minimumSize: Size.zero,
+                                              tapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
+                                            ),
+                                            onPressed:
+                                                hasActiveBooking &&
+                                                    !needsReschedule
+                                                ? null
+                                                : () async {
+                                                    final selectedDateResult = await showModalBottomSheet<DateTime>(
+                                                      context: context,
+                                                      isScrollControlled: true,
+                                                      backgroundColor:
+                                                          Colors.transparent,
+                                                      constraints:
+                                                          BoxConstraints(
+                                                            maxHeight: 0.6.sh,
+                                                          ),
+                                                      builder: (_) {
+                                                        return StreamBuilder(
+                                                          stream:
+                                                              FirebaseFirestore
+                                                                  .instance
+                                                                  .collection(
+                                                                    'admin',
+                                                                  )
+                                                                  .doc(
+                                                                    'settings',
+                                                                  )
+                                                                  .snapshots(),
+                                                          builder: (context, adminSnap) {
+                                                            final adminData =
+                                                                adminSnap.data!
+                                                                        .data()
+                                                                    as Map<
+                                                                      String,
+                                                                      dynamic
+                                                                    >;
+                                                            final List<int>
+                                                            workingDays =
+                                                                List<int>.from(
+                                                                  adminData['workingDays'] ??
+                                                                      [],
+                                                                );
+
+                                                            final List<String>
+                                                            offDays =
+                                                                List<
+                                                                  String
+                                                                >.from(
+                                                                  adminData['offDays'] ??
+                                                                      [],
+                                                                );
+
+                                                            final dates = generateDates(
+                                                              finalT:
+                                                                  adminData['finalTime'],
+                                                              maxInFutureDays:
+                                                                  adminData['maxInFutureDays'],
+                                                              workingDays:
+                                                                  workingDays,
+                                                              offDays: offDays,
+                                                            );
+                                                            return ClipRRect(
+                                                              borderRadius:
+                                                                  BorderRadius.vertical(
+                                                                    top:
+                                                                        Radius.circular(
+                                                                          25.r,
+                                                                        ),
+                                                                  ),
+                                                              child: AppBackground(
+                                                                child: SizedBox(
+                                                                  height:
+                                                                      0.6.sh,
+                                                                  child: Column(
+                                                                    children: [
+                                                                      Padding(
+                                                                        padding:
+                                                                            EdgeInsets.all(
+                                                                              16.w,
+                                                                            ),
+                                                                        child: Text(
+                                                                          AppLocalizations.of(
+                                                                            context,
+                                                                          )!.cartSelectDate,
+                                                                          style: rockFont.copyWith(
+                                                                            fontSize:
+                                                                                22.sp,
+                                                                            color: const Color.fromARGB(
+                                                                              255,
+                                                                              119,
+                                                                              83,
+                                                                              92,
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                      Divider(
+                                                                        height:
+                                                                            2.h,
+                                                                        color: const Color.fromARGB(
+                                                                          255,
+                                                                          119,
+                                                                          83,
+                                                                          92,
+                                                                        ),
+                                                                      ),
+                                                                      Expanded(
+                                                                        child: ListView.builder(
+                                                                          padding: EdgeInsets.symmetric(
+                                                                            horizontal:
+                                                                                12.w,
+                                                                            vertical:
+                                                                                10.h,
+                                                                          ),
+                                                                          itemCount:
+                                                                              dates.length,
+                                                                          itemBuilder:
+                                                                              (
+                                                                                _,
+                                                                                index,
+                                                                              ) {
+                                                                                final date = dates[index];
+                                                                                return Padding(
+                                                                                  padding: EdgeInsets.symmetric(
+                                                                                    vertical: 4.h,
+                                                                                  ),
+                                                                                  child: Material(
+                                                                                    shape: RoundedRectangleBorder(
+                                                                                      borderRadius: BorderRadius.circular(
+                                                                                        12.r,
+                                                                                      ),
+                                                                                      side: BorderSide(
+                                                                                        color: Color.fromARGB(
+                                                                                          255,
+                                                                                          240,
+                                                                                          196,
+                                                                                          202,
+                                                                                        ),
+                                                                                        width: 0.6.w,
+                                                                                      ),
+                                                                                    ),
+                                                                                    color: Color(
+                                                                                      0xFFF3E0E8,
+                                                                                    ),
+                                                                                    child: ListTile(
+                                                                                      shape: RoundedRectangleBorder(
+                                                                                        borderRadius: BorderRadius.circular(
+                                                                                          12.r,
+                                                                                        ),
+                                                                                      ),
+                                                                                      title: Text(
+                                                                                        '${date.day}/${date.month}/${date.year}',
+                                                                                        style: TextStyle(fontFamily: 'Raleway', 
+                                                                                          fontSize: 18.sp,
+                                                                                          fontWeight: FontWeight.w600,
+                                                                                          color: const Color.fromARGB(
+                                                                                            245,
+                                                                                            178,
+                                                                                            131,
+                                                                                            155,
+                                                                                          ),
+                                                                                        ),
+                                                                                      ),
+                                                                                      onTap: () => Navigator.pop(
+                                                                                        context,
+                                                                                        date,
+                                                                                      ),
+                                                                                    ),
+                                                                                  ),
+                                                                                );
+                                                                              },
+                                                                        ),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                            );
+                                                          },
+                                                        );
+                                                      },
+                                                    );
+
+                                                    if (selectedDateResult !=
+                                                        null) {
+                                                      setState(() {
+                                                        selectedDate =
+                                                            selectedDateResult;
+                                                      });
+                                                    }
+                                                  },
+                                            child: selectedDate != null
+                                                ? Text(
+                                                    '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}',
+                                                    style: TextStyle(fontFamily: 'RocknRollOne', 
+                                                      fontSize: 15.sp,
+                                                      color:
+                                                          const Color.fromARGB(
+                                                            245,
+                                                            178,
+                                                            131,
+                                                            155,
+                                                          ),
+                                                    ),
+                                                  )
+                                                : Text(
+                                                    AppLocalizations.of(
+                                                      context,
+                                                    )!.cartSelectDate,
+
+                                                    style: rockFont.copyWith(
+                                                      fontSize: isMacedonian
+                                                          ? 10.sp
+                                                          : 15.sp,
+                                                      color:
+                                                          const Color.fromARGB(
+                                                            245,
+                                                            178,
+                                                            131,
+                                                            155,
+                                                          ),
+                                                    ),
+                                                  ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(width: 10.w),
+                                  SizedBox(
+                                    height: 100.h,
+                                    width: cardWidth,
+                                    child: Container(
+                                      padding: EdgeInsets.only(top: 10.h),
                                       decoration: BoxDecoration(
                                         color: _ctTileBg,
                                         borderRadius: BorderRadius.circular(
@@ -785,18 +1170,16 @@ class _CartScreenState extends State<CartScreen> {
                                         ],
                                       ),
                                       child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
                                         children: [
                                           Text(
                                             AppLocalizations.of(
                                               context,
-                                            )!.commonTotal,
+                                            )!.cartTimeLabel,
                                             style: rockFont.copyWith(
                                               fontSize: isMacedonian
                                                   ? 20.sp
                                                   : 25.sp,
-                                              color: Color.fromARGB(
+                                              color: const Color.fromARGB(
                                                 255,
                                                 119,
                                                 83,
@@ -806,577 +1189,280 @@ class _CartScreenState extends State<CartScreen> {
                                           ),
                                           Divider(
                                             height: 4.h,
-                                            color: Color.fromARGB(
+                                            color: const Color.fromARGB(
                                               255,
                                               119,
                                               83,
                                               92,
                                             ),
                                           ),
-                                          Padding(
-                                            padding: EdgeInsets.only(top: 7.h),
-                                            child: Text(
-                                              total.toStringAsFixed(2),
-                                              style: GoogleFonts.rocknRollOne(
-                                                fontSize: 15.sp,
-                                                color: const Color.fromARGB(
-                                                  245,
-                                                  178,
-                                                  131,
-                                                  155,
+                                          FittedBox(
+                                            child: TextButton(
+                                              style: TextButton.styleFrom(
+                                                padding: EdgeInsets.only(
+                                                  top: 10.h,
                                                 ),
+                                                minimumSize: Size.zero,
+                                                tapTargetSize:
+                                                    MaterialTapTargetSize
+                                                        .shrinkWrap,
+                                              ),
+                                              onPressed:
+                                                  hasActiveBooking &&
+                                                      !needsReschedule
+                                                  ? null
+                                                  : () async {
+                                                      final adminDoc =
+                                                          await FirebaseFirestore
+                                                              .instance
+                                                              .collection(
+                                                                'admin',
+                                                              )
+                                                              .doc('settings')
+                                                              .get();
+
+                                                      final adminData =
+                                                          adminDoc.data()
+                                                              as Map<
+                                                                String,
+                                                                dynamic
+                                                              >;
+
+                                                      final initialTime =
+                                                          adminData['initialTime']
+                                                              as String;
+                                                      final finalTime =
+                                                          adminData['finalTime']
+                                                              as String;
+
+                                                      final selectedTimeResult = await showModalBottomSheet<TimeOfDay>(
+                                                        context: context,
+                                                        isScrollControlled:
+                                                            true,
+                                                        backgroundColor:
+                                                            Colors.transparent,
+                                                        constraints:
+                                                            BoxConstraints(
+                                                              maxHeight: 0.6.sh,
+                                                            ),
+                                                        builder: (_) {
+                                                          final times =
+                                                              generateTimes(
+                                                                initialTime,
+                                                                finalTime,
+                                                              );
+                                                          int selectedIndex = 0;
+
+                                                          return ClipRRect(
+                                                            borderRadius:
+                                                                BorderRadius.vertical(
+                                                                  top:
+                                                                      Radius.circular(
+                                                                        25.r,
+                                                                      ),
+                                                                ),
+                                                            child: AppBackground(
+                                                              child: StatefulBuilder(
+                                                                builder:
+                                                                    (
+                                                                      context,
+                                                                      setState,
+                                                                    ) {
+                                                                      return SizedBox(
+                                                                        height:
+                                                                            0.6.sh,
+                                                                        child: Column(
+                                                                          children: [
+                                                                            Padding(
+                                                                              padding: EdgeInsets.all(
+                                                                                16.w,
+                                                                              ),
+                                                                              child: Text(
+                                                                                AppLocalizations.of(
+                                                                                  context,
+                                                                                )!.cartSelectTime,
+                                                                                style: rockFont.copyWith(
+                                                                                  fontSize: 25.sp,
+                                                                                  color: const Color.fromARGB(
+                                                                                    255,
+                                                                                    119,
+                                                                                    83,
+                                                                                    92,
+                                                                                  ),
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                            Divider(
+                                                                              height: 2.h,
+                                                                              color: const Color.fromARGB(
+                                                                                255,
+                                                                                119,
+                                                                                83,
+                                                                                92,
+                                                                              ),
+                                                                            ),
+                                                                            Expanded(
+                                                                              child: ListWheelScrollView(
+                                                                                itemExtent: 70.h,
+                                                                                diameterRatio: 1.5,
+                                                                                onSelectedItemChanged:
+                                                                                    (
+                                                                                      index,
+                                                                                    ) {
+                                                                                      setState(
+                                                                                        () => selectedIndex = index,
+                                                                                      );
+                                                                                    },
+                                                                                children: times.map(
+                                                                                  (
+                                                                                    time,
+                                                                                  ) {
+                                                                                    final isSelected =
+                                                                                        times.indexOf(
+                                                                                          time,
+                                                                                        ) ==
+                                                                                        selectedIndex;
+
+                                                                                    return Padding(
+                                                                                      padding: EdgeInsets.symmetric(
+                                                                                        vertical: 4.h,
+                                                                                        horizontal: 12.w,
+                                                                                      ),
+                                                                                      child: Container(
+                                                                                        decoration: BoxDecoration(
+                                                                                          color: isSelected
+                                                                                              ? const Color.fromARGB(
+                                                                                                  255,
+                                                                                                  119,
+                                                                                                  83,
+                                                                                                  92,
+                                                                                                )
+                                                                                              : const Color(
+                                                                                                  0xFFF3E0E8,
+                                                                                                ),
+                                                                                          borderRadius: BorderRadius.circular(
+                                                                                            10.r,
+                                                                                          ),
+                                                                                          border: !isSelected
+                                                                                              ? Border.all(
+                                                                                                  color: Color.fromARGB(
+                                                                                                    255,
+                                                                                                    240,
+                                                                                                    196,
+                                                                                                    202,
+                                                                                                  ),
+                                                                                                  width: 2,
+                                                                                                )
+                                                                                              : null,
+                                                                                        ),
+                                                                                        child: Center(
+                                                                                          child: Text(
+                                                                                            time.format(
+                                                                                              context,
+                                                                                            ),
+                                                                                            style: TextStyle(fontFamily: 'RocknRollOne', 
+                                                                                              fontSize: 18.sp,
+                                                                                              color: isSelected
+                                                                                                  ? Colors.white
+                                                                                                  : const Color.fromARGB(
+                                                                                                      255,
+                                                                                                      119,
+                                                                                                      83,
+                                                                                                      92,
+                                                                                                    ),
+                                                                                            ),
+                                                                                          ),
+                                                                                        ),
+                                                                                      ),
+                                                                                    );
+                                                                                  },
+                                                                                ).toList(),
+                                                                              ),
+                                                                            ),
+                                                                            Padding(
+                                                                              padding: EdgeInsets.only(
+                                                                                top: 10.h,
+                                                                                bottom: 20.h,
+                                                                              ),
+                                                                              child: IconButton(
+                                                                                onPressed: () {
+                                                                                  Navigator.pop(
+                                                                                    context,
+                                                                                    times[selectedIndex],
+                                                                                  );
+                                                                                },
+                                                                                icon: Icon(
+                                                                                  Icons.arrow_forward,
+                                                                                  size: 40.sp,
+                                                                                  color: const Color.fromARGB(
+                                                                                    255,
+                                                                                    119,
+                                                                                    83,
+                                                                                    92,
+                                                                                  ),
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                          ],
+                                                                        ),
+                                                                      );
+                                                                    },
+                                                              ),
+                                                            ),
+                                                          );
+                                                        },
+                                                        //here
+                                                      );
+                                                      if (selectedTimeResult !=
+                                                          null) {
+                                                        setState(() {
+                                                          selectedTime =
+                                                              selectedTimeResult;
+                                                        });
+                                                      }
+                                                    },
+                                              child: Text(
+                                                selectedTime != null
+                                                    ? selectedTime!.format(
+                                                        context,
+                                                      )
+                                                    : AppLocalizations.of(
+                                                        context,
+                                                      )!.cartSelectTime,
+
+                                                style: selectedTime != null
+                                                    ? TextStyle(fontFamily: 'RocknRollOne', 
+                                                        fontSize: 15.sp,
+                                                        color:
+                                                            const Color.fromARGB(
+                                                              245,
+                                                              178,
+                                                              131,
+                                                              155,
+                                                            ),
+                                                      )
+                                                    : rockFont.copyWith(
+                                                        fontSize: isMacedonian
+                                                            ? 10.sp
+                                                            : 15.sp,
+                                                        color:
+                                                            const Color.fromARGB(
+                                                              245,
+                                                              178,
+                                                              131,
+                                                              155,
+                                                            ),
+                                                      ),
                                               ),
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                  );
-                                },
-                              ),
-                              SizedBox(width: 10.w),
-                              Container(
-                                height: 0.12.sh,
-                                width: 0.24.sw,
-                                decoration: BoxDecoration(
-                                  color: _ctTileBg,
-                                  borderRadius: BorderRadius.circular(16.r),
-                                  border: Border.all(
-                                    color: _ctCardBorder,
-                                    width: 0.8.w,
                                   ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: _ctPrimaryText.withOpacity(0.05),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 3),
-                                    ),
-                                  ],
-                                ),
-                                child: Column(
-                                  children: [
-                                    Padding(
-                                      padding: EdgeInsets.only(top: 10.h),
-                                      child: Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.cartDateLabel,
-                                        style: rockFont.copyWith(
-                                          fontSize: isMacedonian
-                                              ? 20.sp
-                                              : 25.sp,
-                                          color: const Color.fromARGB(
-                                            255,
-                                            119,
-                                            83,
-                                            92,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    Divider(
-                                      height: 4.h,
-                                      color: Color.fromARGB(255, 119, 83, 92),
-                                    ),
-                                    FittedBox(
-                                      child: TextButton(
-                                        style: TextButton.styleFrom(
-                                          padding: EdgeInsets.only(top: 10.h),
-                                          minimumSize: Size.zero,
-                                          tapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                        ),
-                                        onPressed:
-                                            hasActiveBooking && !needsReschedule
-                                            ? null
-                                            : () async {
-                                                final selectedDateResult = await showModalBottomSheet<DateTime>(
-                                                  context: context,
-                                                  isScrollControlled: true,
-                                                  backgroundColor:
-                                                      Colors.transparent,
-                                                  constraints: BoxConstraints(
-                                                    maxHeight: 0.6.sh,
-                                                  ),
-                                                  builder: (_) {
-                                                    return StreamBuilder(
-                                                      stream: FirebaseFirestore
-                                                          .instance
-                                                          .collection('admin')
-                                                          .doc('settings')
-                                                          .snapshots(),
-                                                      builder: (context, adminSnap) {
-                                                        final adminData =
-                                                            adminSnap.data!
-                                                                    .data()
-                                                                as Map<
-                                                                  String,
-                                                                  dynamic
-                                                                >;
-                                                        final List<int>
-                                                        workingDays =
-                                                            List<int>.from(
-                                                              adminData['workingDays'] ??
-                                                                  [],
-                                                            );
-
-                                                        final List<String>
-                                                        offDays = List<String>.from(
-                                                          adminData['offDays'] ??
-                                                              [],
-                                                        );
-
-                                                        final dates = generateDates(
-                                                          finalT:
-                                                              adminData['finalTime'],
-                                                          maxInFutureDays:
-                                                              adminData['maxInFutureDays'],
-                                                          workingDays:
-                                                              workingDays,
-                                                          offDays: offDays,
-                                                        );
-                                                        return ClipRRect(
-                                                          borderRadius:
-                                                              BorderRadius.vertical(
-                                                                top:
-                                                                    Radius.circular(
-                                                                      25.r,
-                                                                    ),
-                                                              ),
-                                                          child: AppBackground(
-                                                            child: SizedBox(
-                                                              height: 0.6.sh,
-                                                              child: Column(
-                                                                children: [
-                                                                  Padding(
-                                                                    padding:
-                                                                        EdgeInsets.all(
-                                                                          16.w,
-                                                                        ),
-                                                                    child: Text(
-                                                                      AppLocalizations.of(
-                                                                        context,
-                                                                      )!.cartSelectDate,
-                                                                      style: rockFont.copyWith(
-                                                                        fontSize:
-                                                                            22.sp,
-                                                                        color: const Color.fromARGB(
-                                                                          255,
-                                                                          119,
-                                                                          83,
-                                                                          92,
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  Divider(
-                                                                    height: 2.h,
-                                                                    color:
-                                                                        const Color.fromARGB(
-                                                                          255,
-                                                                          119,
-                                                                          83,
-                                                                          92,
-                                                                        ),
-                                                                  ),
-                                                                  Expanded(
-                                                                    child: ListView.builder(
-                                                                      padding: EdgeInsets.symmetric(
-                                                                        horizontal:
-                                                                            12.w,
-                                                                        vertical:
-                                                                            10.h,
-                                                                      ),
-                                                                      itemCount:
-                                                                          dates
-                                                                              .length,
-                                                                      itemBuilder: (_, index) {
-                                                                        final date =
-                                                                            dates[index];
-                                                                        return Padding(
-                                                                          padding: EdgeInsets.symmetric(
-                                                                            vertical:
-                                                                                4.h,
-                                                                          ),
-                                                                          child: Material(
-                                                                            shape: RoundedRectangleBorder(
-                                                                              borderRadius: BorderRadius.circular(
-                                                                                12.r,
-                                                                              ),
-                                                                              side: BorderSide(
-                                                                                color: Color.fromARGB(
-                                                                                  255,
-                                                                                  240,
-                                                                                  196,
-                                                                                  202,
-                                                                                ),
-                                                                                width: 0.6.w,
-                                                                              ),
-                                                                            ),
-                                                                            color: Color(
-                                                                              0xFFF3E0E8,
-                                                                            ),
-                                                                            child: ListTile(
-                                                                              shape: RoundedRectangleBorder(
-                                                                                borderRadius: BorderRadius.circular(
-                                                                                  12.r,
-                                                                                ),
-                                                                              ),
-                                                                              title: Text(
-                                                                                '${date.day}/${date.month}/${date.year}',
-                                                                                style: GoogleFonts.raleway(
-                                                                                  fontSize: 18.sp,
-                                                                                  fontWeight: FontWeight.w600,
-                                                                                  color: const Color.fromARGB(
-                                                                                    245,
-                                                                                    178,
-                                                                                    131,
-                                                                                    155,
-                                                                                  ),
-                                                                                ),
-                                                                              ),
-                                                                              onTap: () => Navigator.pop(
-                                                                                context,
-                                                                                date,
-                                                                              ),
-                                                                            ),
-                                                                          ),
-                                                                        );
-                                                                      },
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        );
-                                                      },
-                                                    );
-                                                  },
-                                                );
-
-                                                if (selectedDateResult !=
-                                                    null) {
-                                                  setState(() {
-                                                    selectedDate =
-                                                        selectedDateResult;
-                                                  });
-                                                }
-                                              },
-                                        child: selectedDate != null
-                                            ? Text(
-                                                '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}',
-                                                style: GoogleFonts.rocknRollOne(
-                                                  fontSize: 15.sp,
-                                                  color: const Color.fromARGB(
-                                                    245,
-                                                    178,
-                                                    131,
-                                                    155,
-                                                  ),
-                                                ),
-                                              )
-                                            : Text(
-                                                AppLocalizations.of(
-                                                  context,
-                                                )!.cartSelectDate,
-
-                                                style: rockFont.copyWith(
-                                                  fontSize: isMacedonian
-                                                      ? 10.sp
-                                                      : 15.sp,
-                                                  color: const Color.fromARGB(
-                                                    245,
-                                                    178,
-                                                    131,
-                                                    155,
-                                                  ),
-                                                ),
-                                              ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(width: 10.w),
-                              SizedBox(
-                                height: 0.12.sh,
-                                width: 0.24.sw,
-                                child: Container(
-                                  padding: EdgeInsets.only(top: 10.h),
-                                  decoration: BoxDecoration(
-                                    color: _ctTileBg,
-                                    borderRadius: BorderRadius.circular(16.r),
-                                    border: Border.all(
-                                      color: _ctCardBorder,
-                                      width: 0.8.w,
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: _ctPrimaryText.withOpacity(0.05),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 3),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.cartTimeLabel,
-                                        style: rockFont.copyWith(
-                                          fontSize: isMacedonian
-                                              ? 20.sp
-                                              : 25.sp,
-                                          color: const Color.fromARGB(
-                                            255,
-                                            119,
-                                            83,
-                                            92,
-                                          ),
-                                        ),
-                                      ),
-                                      Divider(
-                                        height: 4.h,
-                                        color: const Color.fromARGB(
-                                          255,
-                                          119,
-                                          83,
-                                          92,
-                                        ),
-                                      ),
-                                      FittedBox(
-                                        child: TextButton(
-                                          style: TextButton.styleFrom(
-                                            padding: EdgeInsets.only(top: 10.h),
-                                            minimumSize: Size.zero,
-                                            tapTargetSize: MaterialTapTargetSize
-                                                .shrinkWrap,
-                                          ),
-                                          onPressed:
-                                              hasActiveBooking &&
-                                                  !needsReschedule
-                                              ? null
-                                              : () async {
-                                                  final selectedTimeResult = await showModalBottomSheet<TimeOfDay>(
-                                                    context: context,
-                                                    isScrollControlled: true,
-                                                    backgroundColor:
-                                                        Colors.transparent,
-                                                    constraints: BoxConstraints(
-                                                      maxHeight: 0.6.sh,
-                                                    ),
-                                                    builder: (_) {
-                                                      final times =
-                                                          generateTimes(
-                                                            "09:00",
-                                                            "18:00",
-                                                          );
-                                                      int selectedIndex = 0;
-
-                                                      return ClipRRect(
-                                                        borderRadius:
-                                                            BorderRadius.vertical(
-                                                              top:
-                                                                  Radius.circular(
-                                                                    25.r,
-                                                                  ),
-                                                            ),
-                                                        child: AppBackground(
-                                                          child: StatefulBuilder(
-                                                            builder: (context, setState) {
-                                                              return SizedBox(
-                                                                height: 0.6.sh,
-                                                                child: Column(
-                                                                  children: [
-                                                                    Padding(
-                                                                      padding:
-                                                                          EdgeInsets.all(
-                                                                            16.w,
-                                                                          ),
-                                                                      child: Text(
-                                                                        AppLocalizations.of(
-                                                                          context,
-                                                                        )!.cartSelectTime,
-                                                                        style: rockFont.copyWith(
-                                                                          fontSize:
-                                                                              25.sp,
-                                                                          color: const Color.fromARGB(
-                                                                            255,
-                                                                            119,
-                                                                            83,
-                                                                            92,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                    Divider(
-                                                                      height:
-                                                                          2.h,
-                                                                      color:
-                                                                          const Color.fromARGB(
-                                                                            255,
-                                                                            119,
-                                                                            83,
-                                                                            92,
-                                                                          ),
-                                                                    ),
-                                                                    Expanded(
-                                                                      child: ListWheelScrollView(
-                                                                        itemExtent:
-                                                                            70.h,
-                                                                        diameterRatio:
-                                                                            1.5,
-                                                                        onSelectedItemChanged: (index) {
-                                                                          setState(
-                                                                            () =>
-                                                                                selectedIndex = index,
-                                                                          );
-                                                                        },
-                                                                        children: times.map((
-                                                                          time,
-                                                                        ) {
-                                                                          final isSelected =
-                                                                              times.indexOf(
-                                                                                time,
-                                                                              ) ==
-                                                                              selectedIndex;
-
-                                                                          return Padding(
-                                                                            padding: EdgeInsets.symmetric(
-                                                                              vertical: 4.h,
-                                                                              horizontal: 12.w,
-                                                                            ),
-                                                                            child: Container(
-                                                                              decoration: BoxDecoration(
-                                                                                color: isSelected
-                                                                                    ? const Color.fromARGB(
-                                                                                        255,
-                                                                                        119,
-                                                                                        83,
-                                                                                        92,
-                                                                                      )
-                                                                                    : const Color(
-                                                                                        0xFFF3E0E8,
-                                                                                      ),
-                                                                                borderRadius: BorderRadius.circular(
-                                                                                  10.r,
-                                                                                ),
-                                                                                border: !isSelected
-                                                                                    ? Border.all(
-                                                                                        color: Color.fromARGB(
-                                                                                          255,
-                                                                                          240,
-                                                                                          196,
-                                                                                          202,
-                                                                                        ),
-                                                                                        width: 2,
-                                                                                      )
-                                                                                    : null,
-                                                                              ),
-                                                                              child: Center(
-                                                                                child: Text(
-                                                                                  time.format(
-                                                                                    context,
-                                                                                  ),
-                                                                                  style: GoogleFonts.rocknRollOne(
-                                                                                    fontSize: 18.sp,
-                                                                                    color: isSelected
-                                                                                        ? Colors.white
-                                                                                        : const Color.fromARGB(
-                                                                                            255,
-                                                                                            119,
-                                                                                            83,
-                                                                                            92,
-                                                                                          ),
-                                                                                  ),
-                                                                                ),
-                                                                              ),
-                                                                            ),
-                                                                          );
-                                                                        }).toList(),
-                                                                      ),
-                                                                    ),
-                                                                    Padding(
-                                                                      padding: EdgeInsets.only(
-                                                                        top: 10
-                                                                            .h,
-                                                                        bottom:
-                                                                            20.h,
-                                                                      ),
-                                                                      child: IconButton(
-                                                                        onPressed: () {
-                                                                          Navigator.pop(
-                                                                            context,
-                                                                            times[selectedIndex],
-                                                                          );
-                                                                        },
-                                                                        icon: Icon(
-                                                                          Icons
-                                                                              .arrow_forward,
-                                                                          size:
-                                                                              40.sp,
-                                                                          color: const Color.fromARGB(
-                                                                            255,
-                                                                            119,
-                                                                            83,
-                                                                            92,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              );
-                                                            },
-                                                          ),
-                                                        ),
-                                                      );
-                                                    },
-                                                  );
-                                                  if (selectedTimeResult !=
-                                                      null) {
-                                                    setState(() {
-                                                      selectedTime =
-                                                          selectedTimeResult;
-                                                    });
-                                                  }
-                                                },
-                                          child: Text(
-                                            selectedTime != null
-                                                ? selectedTime!.format(context)
-                                                : AppLocalizations.of(
-                                                    context,
-                                                  )!.cartSelectTime,
-                                                
-                                            style: selectedTime!=null? GoogleFonts.rocknRollOne(
-                                              fontSize:
-                                                  15.sp,
-                                              color: const Color.fromARGB(
-                                                245,
-                                                178,
-                                                131,
-                                                155,
-                                              ),
-                                            ) : rockFont.copyWith(
-                                              fontSize: isMacedonian? 10.sp:
-                                                  15.sp,
-                                              color: const Color.fromARGB(
-                                                245,
-                                                178,
-                                                131,
-                                                155,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
+                                ],
+                              );
+                            },
                           ),
                         ),
                         if (needsReschedule) SizedBox(height: 6.h),
@@ -1415,7 +1501,7 @@ class _CartScreenState extends State<CartScreen> {
                                             AppLocalizations.of(
                                               context,
                                             )!.cartSelectBothDateTime,
-                                            style: GoogleFonts.overpass(
+                                            style: TextStyle(fontFamily: 'Overpass', 
                                               color: Color.fromARGB(
                                                 255,
                                                 119,
@@ -1461,7 +1547,7 @@ class _CartScreenState extends State<CartScreen> {
                                           AppLocalizations.of(
                                             context,
                                           )!.cartNewTimeSentForApproval,
-                                          style: GoogleFonts.overpass(
+                                          style: TextStyle(fontFamily: 'Overpass', 
                                             color: Color.fromARGB(
                                               255,
                                               119,
@@ -1517,7 +1603,7 @@ class _CartScreenState extends State<CartScreen> {
                                               AppLocalizations.of(
                                                 context,
                                               )!.cartAppointmentCancelledSuccess,
-                                              style: GoogleFonts.overpass(
+                                              style: TextStyle(fontFamily: 'Overpass', 
                                                 color: Color.fromARGB(
                                                   255,
                                                   119,
@@ -1590,7 +1676,7 @@ class _CartScreenState extends State<CartScreen> {
                                             AppLocalizations.of(
                                               context,
                                             )!.cartAppointmentCancelledSuccess,
-                                            style: GoogleFonts.overpass(
+                                            style: TextStyle(fontFamily: 'Overpass', 
                                               color: Color.fromARGB(
                                                 255,
                                                 119,
@@ -1661,7 +1747,7 @@ class _CartScreenState extends State<CartScreen> {
                                               AppLocalizations.of(
                                                 context,
                                               )!.cartBookingTemporarilyUnavailableTitle,
-                                              style: GoogleFonts.overpass(
+                                              style: TextStyle(fontFamily: 'Overpass', 
                                                 color: Color.fromARGB(
                                                   255,
                                                   119,
@@ -1675,7 +1761,7 @@ class _CartScreenState extends State<CartScreen> {
                                               AppLocalizations.of(
                                                 context,
                                               )!.cartBookAgainOn(formattedDate),
-                                              style: GoogleFonts.overpass(
+                                              style: TextStyle(fontFamily: 'Overpass', 
                                                 color: Color.fromARGB(
                                                   255,
                                                   119,
@@ -1703,7 +1789,7 @@ class _CartScreenState extends State<CartScreen> {
                                               AppLocalizations.of(
                                                 context,
                                               )!.cartSelectBothDateTime,
-                                              style: GoogleFonts.overpass(
+                                              style: TextStyle(fontFamily: 'Overpass', 
                                                 color: Color.fromARGB(
                                                   255,
                                                   119,
@@ -1789,11 +1875,13 @@ class _CartScreenState extends State<CartScreen> {
                                                     ),
                                               ),
                                               title: Text(
-                                                AppLocalizations.of(context)!.cartAppointmentCancelledSuccess,
-                                                style: GoogleFonts.overpass(
-                                                  fontSize: 20.sp ,
+                                                AppLocalizations.of(
+                                                  context,
+                                                )!.cartAppointmentCancelledSuccess,
+                                                style: TextStyle(fontFamily: 'Overpass', 
+                                                  fontSize: 20.sp,
                                                   color: Color.fromARGB(
-                                                    255, 
+                                                    255,
                                                     119,
                                                     83,
                                                     92,
@@ -1881,8 +1969,10 @@ class _CartScreenState extends State<CartScreen> {
                                                   BorderRadius.circular(20.sp),
                                             ),
                                             title: Text(
-                                              AppLocalizations.of(context)!.cartAppointmentCancelledSuccess,
-                                              style: GoogleFonts.overpass(
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.cartAppointmentCancelledSuccess,
+                                              style: TextStyle(fontFamily: 'Overpass', 
                                                 color: Color.fromARGB(
                                                   255,
                                                   119,
@@ -1901,7 +1991,9 @@ class _CartScreenState extends State<CartScreen> {
                                   child: Text(
                                     appointmentActionLabel,
                                     style: rockFont.copyWith(
-                                      fontWeight: isMacedonian? FontWeight.bold:FontWeight.normal,
+                                      fontWeight: isMacedonian
+                                          ? FontWeight.bold
+                                          : FontWeight.normal,
                                       fontSize: 18.sp,
                                       color: Color.fromARGB(255, 119, 83, 92),
                                     ),

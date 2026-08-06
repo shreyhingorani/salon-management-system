@@ -44,7 +44,7 @@ class _NotificationPermissionScreenState
           SnackBar(
             content: Text(
               AppLocalizations.of(context)!.notifPermRequestFailedSnack,
-              style: GoogleFonts.raleway(fontSize: 13.sp),
+              style: TextStyle(fontFamily: 'Raleway', fontSize: 13.sp),
             ),
             backgroundColor: _primary,
           ),
@@ -113,7 +113,7 @@ class _NotificationPermissionScreenState
                 Text(
                   AppLocalizations.of(context)!.notifPermTitle,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.rocknRollOne(
+                  style: TextStyle(fontFamily: 'RocknRollOne', 
                     fontSize: 24.sp,
                     fontWeight: FontWeight.bold,
                     color: _primary,
@@ -125,7 +125,7 @@ class _NotificationPermissionScreenState
                 Text(
                   AppLocalizations.of(context)!.notifPermSubtitle,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.raleway(
+                  style: TextStyle(fontFamily: 'Raleway', 
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w500,
                     height: 1.5,
@@ -187,7 +187,7 @@ class _NotificationPermissionScreenState
                               SizedBox(width: 8.w),
                               Text(
                                 AppLocalizations.of(context)!.notifPermAllowButton,
-                                style: GoogleFonts.raleway(
+                                style: TextStyle(fontFamily: 'Raleway', 
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.3,
@@ -214,7 +214,7 @@ class _NotificationPermissionScreenState
                     ),
                     child: Text(
                       AppLocalizations.of(context)!.notifPermMaybeLater,
-                      style: GoogleFonts.raleway(
+                      style: TextStyle(fontFamily: 'Raleway', 
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w700,
                       ),
@@ -237,7 +237,7 @@ class _NotificationPermissionScreenState
                       child: Text(
                         AppLocalizations.of(context)!.notifPermPrivacyNote,
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.raleway(
+                        style: TextStyle(fontFamily: 'Raleway', 
                           fontSize: 11.sp,
                           fontWeight: FontWeight.w500,
                           color: _primary.withOpacity(0.6),
@@ -296,7 +296,7 @@ class _FeatureRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.raleway(
+                  style: TextStyle(fontFamily: 'Raleway', 
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w700,
                     color: _primary,
@@ -305,7 +305,7 @@ class _FeatureRow extends StatelessWidget {
                 SizedBox(height: 3.h),
                 Text(
                   subtitle,
-                  style: GoogleFonts.raleway(
+                  style: TextStyle(fontFamily: 'Raleway', 
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w500,
                     height: 1.4,

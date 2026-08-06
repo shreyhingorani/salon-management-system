@@ -36,7 +36,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     title: Text(
       AppLocalizations.of(context)!.verifyEmailStillNotVerifiedTitle,
       textAlign: TextAlign.center,
-      style: GoogleFonts.overpass(
+      style: TextStyle(fontFamily: 'Overpass', 
         fontSize: 24.sp,
         color: const Color(0xFF77535C),
         fontWeight: FontWeight.bold,
@@ -45,7 +45,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
     content: Text(
       AppLocalizations.of(context)!.verifyEmailStillNotVerifiedMessage,
       textAlign: TextAlign.center,
-      style: GoogleFonts.overpass(
+      style: TextStyle(fontFamily: 'Overpass', 
         fontSize: 17.sp,
         color: const Color(0xFF77535C),
         height: 1.55,
@@ -57,7 +57,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
         onPressed: () => Navigator.pop(context),
         child: Text(
           AppLocalizations.of(context)!.commonOk,
-          style: GoogleFonts.overpass(
+          style: TextStyle(fontFamily: 'Overpass', 
             fontSize: 18.sp,
             color: const Color(0xFF77535C),
             fontWeight: FontWeight.bold,
@@ -161,7 +161,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                     Text(
                       AppLocalizations.of(context)!.authVerifyYourEmailTitle,
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.overpass(
+                      style: TextStyle(fontFamily: 'Overpass', 
                         fontSize: 24.sp,
                         color: const Color(0xFF77535C),
                         fontWeight: FontWeight.bold,
@@ -173,7 +173,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                         widget.user.email ?? '',
                       ),
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.overpass(
+                      style: TextStyle(fontFamily: 'Overpass', 
                         fontSize: 17.sp,
                         color: const Color(0xFF77535C),
                         height: 1.55,
@@ -198,7 +198,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                           onPressed: _checkAgain,
                           child: Text(
                             AppLocalizations.of(context)!.verifyEmailIveVerified,
-                            style: GoogleFonts.overpass(
+                            style: TextStyle(fontFamily: 'Overpass', 
                               fontSize: 18.sp,
                               color: const Color(0xDEFFFFFF),
                               fontWeight: FontWeight.bold,
@@ -213,7 +213,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                           _resendCooldown
                               ? AppLocalizations.of(context)!.verifyEmailResendIn(_resendSeconds)
                               : AppLocalizations.of(context)!.authResendEmail,
-                          style: GoogleFonts.overpass(
+                          style: TextStyle(fontFamily: 'Overpass', 
                             fontSize: 17.sp,
                             color: const Color(0xFF77535C),
                             fontWeight: FontWeight.bold,
@@ -224,7 +224,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
                         onPressed: _signOut,
                         child: Text(
                           AppLocalizations.of(context)!.commonCancel,
-                          style: GoogleFonts.overpass(
+                          style: TextStyle(fontFamily: 'Overpass', 
                             fontSize: 17.sp,
                             color: const Color(0xFF77535C),
                             fontWeight: FontWeight.bold,

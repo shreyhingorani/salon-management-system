@@ -32,7 +32,7 @@ class WelcomeScreen extends StatelessWidget {
 
                 Text(
                   AppLocalizations.of(context)!.welcomeTagline,
-                  style: GoogleFonts.raleway(
+                  style: TextStyle(fontFamily: 'Raleway', 
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 4,
@@ -45,7 +45,7 @@ class WelcomeScreen extends StatelessWidget {
                 Text(
                   AppLocalizations.of(context)!.welcomeTitle,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.rocknRollOne(
+                  style: TextStyle(fontFamily: 'RocknRollOne', 
                     fontSize: 24.sp,
                     fontWeight: FontWeight.bold,
                     color: _primary,
@@ -57,7 +57,7 @@ class WelcomeScreen extends StatelessWidget {
                 Text(
                   AppLocalizations.of(context)!.welcomeSubtitle,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.raleway(
+                  style: TextStyle(fontFamily: 'Raleway', 
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w500,
                     height: 1.5,
@@ -111,7 +111,7 @@ class WelcomeScreen extends StatelessWidget {
                       children: [
                         Text(
                           AppLocalizations.of(context)!.welcomeGetStarted,
-                          style: GoogleFonts.raleway(
+                          style: TextStyle(fontFamily: 'Raleway', 
                             fontSize: 20.sp,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.3,

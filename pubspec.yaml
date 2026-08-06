@@ -35,10 +35,11 @@ dependencies:
   shared_preferences: ^2.5.5
   onesignal_flutter: ^5.6.6
   http: ^1.6.0
+
   flutter_localizations:
     sdk: flutter
+
   image_picker: ^1.2.3
-  
 
 dev_dependencies:
   flutter_test:
@@ -53,3 +54,32 @@ flutter:
 
   assets:
     - assets/
+
+  fonts:
+    - family: Overpass
+      fonts:
+        - asset: assets/fonts/Overpass-Regular.ttf
+
+    - family: Raleway
+      fonts:
+        - asset: assets/fonts/Raleway-Regular.ttf
+
+    - family: RocknRollOne
+      fonts:
+        - asset: assets/fonts/RocknRollOne-Regular.ttf
+
+    - family: MarckScript
+      fonts:
+        - asset: assets/fonts/MarckScript-Regular.ttf
+
+    - family: DancingScript
+      fonts:
+        - asset: assets/fonts/DancingScript-Regular.ttf
+
+    - family: Comfortaa
+      fonts:
+        - asset: assets/fonts/Comfortaa-Regular.ttf
+
+    - family: Merriweather
+      fonts:
+        - asset: assets/fonts/Merriweather_24pt-Regular.ttf

@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "saloon-app-2a09c"
+  },
+  "targets": {
+    "saloon-app-2a09c": {
+      "hosting": {
+        "moncherie": [
+          "mon-cherie"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

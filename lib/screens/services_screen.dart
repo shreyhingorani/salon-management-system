@@ -24,7 +24,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
     final snap = await FirebaseFirestore.instance
         .collection('appointments')
         .where('userId', isEqualTo: uid)
-        .where('status', whereIn: ['pending', 'approved'])
+        .where('status', whereIn: ['pending', 'approved', 'rescheduling'])
         .limit(1)
         .get();
 
@@ -42,14 +42,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ),
         title: Text(
           AppLocalizations.of(context)!.servicesAlreadyActiveBookingTitle,
-          style: GoogleFonts.overpass(
+          style: TextStyle(fontFamily: 'Overpass', 
             color: const Color.fromARGB(255, 119, 83, 92),
             fontWeight: FontWeight.bold,
           ),
         ),
         content: Text(
           AppLocalizations.of(context)!.servicesAlreadyActiveBookingMessage,
-          style: GoogleFonts.overpass(
+          style: TextStyle(fontFamily: 'Overpass', 
             color: const Color.fromARGB(255, 119, 83, 92),
           ),
         ),
@@ -58,7 +58,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppLocalizations.of(context)!.commonOk,
-              style: GoogleFonts.overpass(
+              style: TextStyle(fontFamily: 'Overpass', 
                 fontWeight: FontWeight.bold,
                 color: const Color.fromARGB(255, 119, 83, 92),
               ),
@@ -88,8 +88,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
     required DocumentReference categoryRef,
     String? existingName,
   }) async {
-    final isMacedonian =
-      Localizations.localeOf(context).languageCode == 'mk';
+    final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
     final controller = TextEditingController(text: existingName);
     final title = existingName == null
         ? AppLocalizations.of(context)!.servicesAddCategory
@@ -104,11 +103,11 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ),
         title: Text(
           title,
-          style: GoogleFonts.rocknRollOne(
-            letterSpacing: isMacedonian? -5: 0,
-            wordSpacing: isMacedonian? 5: 0,
-            
-            fontSize:22.sp,
+          style: TextStyle(fontFamily: 'RocknRollOne', 
+            letterSpacing: isMacedonian ? -5 : 0,
+            wordSpacing: isMacedonian ? 5 : 0,
+
+            fontSize: 22.sp,
             color: const Color.fromARGB(255, 119, 83, 92),
           ),
         ),
@@ -129,7 +128,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppLocalizations.of(context)!.commonCancel,
-              style: GoogleFonts.overpass(
+              style: TextStyle(fontFamily: 'Overpass', 
                 color: const Color.fromARGB(255, 119, 83, 92),
               ),
             ),
@@ -138,7 +137,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onPressed: () => Navigator.pop(context, controller.text.trim()),
             child: Text(
               AppLocalizations.of(context)!.commonSave,
-              style: GoogleFonts.overpass(
+              style: TextStyle(fontFamily: 'Overpass', 
                 fontWeight: FontWeight.bold,
                 color: const Color.fromARGB(255, 119, 83, 92),
               ),
@@ -171,7 +170,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ),
         title: Text(
           AppLocalizations.of(context)!.servicesDeleteCategoryTitle,
-          style: GoogleFonts.rocknRollOne(
+          style: TextStyle(fontFamily: 'RocknRollOne', 
             fontSize: 22.sp,
             color: const Color.fromARGB(255, 119, 83, 92),
           ),
@@ -180,7 +179,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
           AppLocalizations.of(
             context,
           )!.servicesDeleteCategoryMessage(categoryName),
-          style: GoogleFonts.overpass(
+          style: TextStyle(fontFamily: 'Overpass', 
             color: const Color.fromARGB(255, 119, 83, 92),
           ),
         ),
@@ -189,7 +188,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onPressed: () => Navigator.pop(context, false),
             child: Text(
               AppLocalizations.of(context)!.commonCancel,
-              style: GoogleFonts.overpass(
+              style: TextStyle(fontFamily: 'Overpass', 
                 color: const Color.fromARGB(255, 119, 83, 92),
               ),
             ),
@@ -198,7 +197,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               AppLocalizations.of(context)!.commonDelete,
-              style: GoogleFonts.overpass(
+              style: TextStyle(fontFamily: 'Overpass', 
                 fontWeight: FontWeight.bold,
                 color: const Color.fromARGB(255, 119, 83, 92),
               ),
@@ -251,7 +250,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 SizedBox(height: 16.h),
                 Text(
                   categoryName,
-                  style: GoogleFonts.rocknRollOne(
+                  style: TextStyle(fontFamily: 'RocknRollOne', 
                     fontSize: 24.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
@@ -259,7 +258,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 SizedBox(height: 10.h),
                 Text(
                   AppLocalizations.of(context)!.servicesCategoryActions,
-                  style: GoogleFonts.overpass(
+                  style: TextStyle(fontFamily: 'Overpass', 
                     fontSize: 16.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
@@ -346,7 +345,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 SizedBox(height: 16.h),
                 Text(
                   itemData['name'],
-                  style: GoogleFonts.rocknRollOne(
+                  style: TextStyle(fontFamily: 'RocknRollOne', 
                     fontSize: 24.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
@@ -354,7 +353,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 SizedBox(height: 10.h),
                 Text(
                   AppLocalizations.of(context)!.servicesServiceActions,
-                  style: GoogleFonts.overpass(
+                  style: TextStyle(fontFamily: 'Overpass', 
                     fontSize: 16.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
@@ -414,7 +413,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
               children: [
                 Text(
                   label,
-                  style: GoogleFonts.overpass(
+                  style: TextStyle(fontFamily: 'Overpass', 
                     fontSize: 18.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                     fontWeight: FontWeight.w600,
@@ -473,7 +472,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 serviceItemRef == null
                     ? AppLocalizations.of(context)!.servicesAddService
                     : AppLocalizations.of(context)!.servicesEditService,
-                style: GoogleFonts.rocknRollOne(
+                style: TextStyle(fontFamily: 'RocknRollOne', 
                   fontSize: 22.sp,
                   color: const Color.fromARGB(255, 119, 83, 92),
                 ),
@@ -518,7 +517,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                       children: [
                         Text(
                           AppLocalizations.of(context)!.servicesOptions,
-                          style: GoogleFonts.rocknRollOne(
+                          style: TextStyle(fontFamily: 'RocknRollOne', 
                             fontSize: 18.sp,
                             color: const Color.fromARGB(255, 119, 83, 92),
                           ),
@@ -531,7 +530,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                           },
                           child: Text(
                             AppLocalizations.of(context)!.servicesAddOption,
-                            style: GoogleFonts.overpass(
+                            style: TextStyle(fontFamily: 'Overpass', 
                               color: const Color.fromARGB(255, 119, 83, 92),
                             ),
                           ),
@@ -610,7 +609,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   onPressed: () => Navigator.pop(context),
                   child: Text(
                     AppLocalizations.of(context)!.commonCancel,
-                    style: GoogleFonts.overpass(
+                    style: TextStyle(fontFamily: 'Overpass', 
                       color: const Color.fromARGB(255, 119, 83, 92),
                     ),
                   ),
@@ -662,7 +661,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   },
                   child: Text(
                     AppLocalizations.of(context)!.commonSave,
-                    style: GoogleFonts.overpass(
+                    style: TextStyle(fontFamily: 'Overpass', 
                       fontWeight: FontWeight.bold,
                       color: const Color.fromARGB(255, 119, 83, 92),
                     ),
@@ -690,14 +689,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ),
         title: Text(
           AppLocalizations.of(context)!.servicesDeleteService,
-          style: GoogleFonts.rocknRollOne(
+          style: TextStyle(fontFamily: 'RocknRollOne', 
             fontSize: 22.sp,
             color: const Color.fromARGB(255, 119, 83, 92),
           ),
         ),
         content: Text(
           AppLocalizations.of(context)!.servicesDeleteServiceConfirm(itemName),
-          style: GoogleFonts.overpass(
+          style: TextStyle(fontFamily: 'Overpass', 
             color: const Color.fromARGB(255, 119, 83, 92),
           ),
         ),
@@ -706,7 +705,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onPressed: () => Navigator.pop(context, false),
             child: Text(
               AppLocalizations.of(context)!.commonCancel,
-              style: GoogleFonts.overpass(
+              style: TextStyle(fontFamily: 'Overpass', 
                 color: const Color.fromARGB(255, 119, 83, 92),
               ),
             ),
@@ -715,7 +714,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               AppLocalizations.of(context)!.servicesDeleteService,
-              style: GoogleFonts.overpass(
+              style: TextStyle(fontFamily: 'Overpass', 
                 fontWeight: FontWeight.bold,
                 color: const Color.fromARGB(255, 119, 83, 92),
               ),
@@ -732,11 +731,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isMacedonian =
-      Localizations.localeOf(context).languageCode == 'mk';
-      final dancingFont = isMacedonian
-        ? GoogleFonts.marckScript()
-        : GoogleFonts.dancingScript();
+    final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
+    final dancingFont = isMacedonian
+        ? TextStyle(fontFamily: 'MarckScript', )
+        : TextStyle(fontFamily: 'DancingScript', );
     final uid = FirebaseAuth.instance.currentUser!.uid;
     final firestore = FirebaseFirestore.instance;
     if (_isAdmin == null) {
@@ -800,7 +798,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
               : AppLocalizations.of(context)!.servicesOurServices,
           style: dancingFont.copyWith(
             fontSize: 35.sp,
-            fontWeight: isMacedonian?FontWeight.w500:FontWeight.bold,
+            fontWeight: isMacedonian ? FontWeight.w500 : FontWeight.bold,
             color: const Color.fromARGB(255, 119, 83, 92),
           ),
         ),
@@ -834,7 +832,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
               stream: firestore
                   .collection('appointments')
                   .where('userId', isEqualTo: uid)
-                  .where('status', whereIn: ['pending', 'approved'])
+                  .where(
+                    'status',
+                    whereIn: ['pending', 'approved', 'rescheduling'],
+                  )
                   .snapshots(),
               builder: (context, bookingSnapshot) {
                 if (!bookingSnapshot.hasData) {
@@ -895,7 +896,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                             ),
                                             child: Text(
                                               serviceName,
-                                              style: GoogleFonts.overpass(
+                                              style: TextStyle(fontFamily: 'Overpass', 
                                                 fontSize: 20.sp,
                                                 color: const Color.fromARGB(
                                                   255,
@@ -1006,7 +1007,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                           AppLocalizations.of(
                                                             context,
                                                           )!.servicesAlreadyInCart,
-                                                          style: GoogleFonts.rocknRollOne(
+                                                          style: TextStyle(fontFamily: 'RocknRollOne', 
                                                             color:
                                                                 const Color.fromARGB(
                                                                   255,
@@ -1050,7 +1051,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                             AppLocalizations.of(
                                                               context,
                                                             )!.servicesAddedToCart,
-                                                            style: GoogleFonts.rocknRollOne(
+                                                            style: TextStyle(fontFamily: 'RocknRollOne', 
                                                               color:
                                                                   const Color.fromARGB(
                                                                     255,
@@ -1101,7 +1102,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                                     children: [
                                                                       Text(
                                                                         itemData['name'],
-                                                                        style: GoogleFonts.rocknRollOne(
+                                                                        style: TextStyle(fontFamily: 'RocknRollOne', 
                                                                           fontSize:
                                                                               24.sp,
                                                                           color: const Color.fromARGB(
@@ -1150,7 +1151,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                                                 child: ListTile(
                                                                                   title: Text(
                                                                                     itemData['options'][i]['key'],
-                                                                                    style: GoogleFonts.raleway(
+                                                                                    style: TextStyle(fontFamily: 'Raleway', 
                                                                                       fontSize: 18.sp,
                                                                                       fontWeight: FontWeight.w500,
                                                                                       color: const Color.fromARGB(
@@ -1163,7 +1164,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                                                   ),
                                                                                   trailing: Text(
                                                                                     itemData['options'][i]['price'].toString(),
-                                                                                    style: GoogleFonts.raleway(
+                                                                                    style: TextStyle(fontFamily: 'Raleway', 
                                                                                       fontSize: 18.sp,
                                                                                       fontWeight: FontWeight.w500,
                                                                                       color: const Color.fromARGB(
@@ -1217,7 +1218,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                                                                     AppLocalizations.of(
                                                                                                       context,
                                                                                                     )!.servicesAddedToCart,
-                                                                                                    style: GoogleFonts.rocknRollOne(
+                                                                                                    style: TextStyle(fontFamily: 'RocknRollOne', 
                                                                                                       color: const Color.fromARGB(
                                                                                                         255,
                                                                                                         119,
@@ -1249,7 +1250,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                             trailing: price != null
                                                 ? Text(
                                                     price.toString(),
-                                                    style: GoogleFonts.raleway(
+                                                    style: TextStyle(fontFamily: 'Raleway', 
                                                       fontSize: 18.sp,
                                                       fontWeight:
                                                           FontWeight.w600,
@@ -1274,7 +1275,7 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                   ),
                                             title: Text(
                                               itemData['name'],
-                                              style: GoogleFonts.overpass(
+                                              style: TextStyle(fontFamily: 'Overpass', 
                                                 fontSize: 18.sp,
                                                 color: const Color.fromARGB(
                                                   255,

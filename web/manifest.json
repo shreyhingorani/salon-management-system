@@ -1,11 +1,11 @@
 {
-    "name": "saloon_app",
-    "short_name": "saloon_app",
+    "name": "Mon Chérie",
+    "short_name": "Mon Chérie",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FAE7F8",
+    "theme_color": "#77535C",
+    "description": "Book and manage your salon appointments with Mon Chérie.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

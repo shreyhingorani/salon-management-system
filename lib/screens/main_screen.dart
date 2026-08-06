@@ -77,8 +77,8 @@ class _MainScreenState extends State<MainScreen> {
   ) {
     final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
     final rockFont = isMacedonian
-        ? GoogleFonts.comfortaa(fontWeight: FontWeight.bold)
-        : GoogleFonts.rocknRollOne();
+        ? TextStyle(fontFamily: 'Comfortaa', fontWeight: FontWeight.bold)
+        : TextStyle(fontFamily: 'RocknRollOne', );
     final itemPath = entry['itemPath'] as String?;
     final optionIndex = entry['optionIndex'] as int?;
 
@@ -91,7 +91,7 @@ class _MainScreenState extends State<MainScreen> {
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
           return SizedBox(
-            width: 0.42.sw,
+            width: 160.w,
             height: 90.h,
             child: const Center(child: CircularProgressIndicator()),
           );
@@ -115,7 +115,7 @@ class _MainScreenState extends State<MainScreen> {
             : '$itemName • $optionLabel';
 
         return SizedBox(
-          width: 0.42.sw,
+          width: 160.w,
           child: ElevatedButton(
             onPressed: () async {
               final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -149,7 +149,7 @@ class _MainScreenState extends State<MainScreen> {
                       AppLocalizations.of(
                         context,
                       )!.mainAlreadyHaveAppointmentTitle,
-                      style: GoogleFonts.overpass(
+                      style: TextStyle(fontFamily: 'Overpass', 
                         color: const Color.fromARGB(255, 119, 83, 92),
                         fontWeight: FontWeight.bold,
                       ),
@@ -158,7 +158,7 @@ class _MainScreenState extends State<MainScreen> {
                       AppLocalizations.of(
                         context,
                       )!.mainAlreadyHaveAppointmentMessage,
-                      style: GoogleFonts.overpass(
+                      style: TextStyle(fontFamily: 'Overpass', 
                         color: const Color.fromARGB(255, 119, 83, 92),
                       ),
                     ),
@@ -167,7 +167,7 @@ class _MainScreenState extends State<MainScreen> {
                         onPressed: () => Navigator.pop(context),
                         child: Text(
                           AppLocalizations.of(context)!.commonOk,
-                          style: GoogleFonts.overpass(
+                          style: TextStyle(fontFamily: 'Overpass', 
                             color: const Color.fromARGB(255, 119, 83, 92),
                             fontWeight: FontWeight.bold,
                           ),
@@ -293,11 +293,11 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
     final dancingFont = isMacedonian
-        ? GoogleFonts.marckScript()
-        : GoogleFonts.dancingScript();
+        ? TextStyle(fontFamily: 'MarckScript', )
+        : TextStyle(fontFamily: 'DancingScript', );
     final rockFont = isMacedonian
-        ? GoogleFonts.comfortaa()
-        : GoogleFonts.rocknRollOne();
+        ? TextStyle(fontFamily: 'Comfortaa', )
+        : TextStyle(fontFamily: 'RocknRollOne', );
     return Scaffold(
       resizeToAvoidBottomInset: true,
       backgroundColor: Color(0xFFFAE7F8),
@@ -360,7 +360,7 @@ class _MainScreenState extends State<MainScreen> {
                 ),
                 title: Text(
                   AppLocalizations.of(context)!.mainOurServices,
-                  style: GoogleFonts.overpass(
+                  style: TextStyle(fontFamily: 'Overpass', 
                     fontSize: 17.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
@@ -379,7 +379,7 @@ class _MainScreenState extends State<MainScreen> {
                 ),
                 title: Text(
                   AppLocalizations.of(context)!.mainFindUsHere,
-                  style: GoogleFonts.overpass(
+                  style: TextStyle(fontFamily: 'Overpass', 
                     fontSize: 17.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
@@ -399,7 +399,7 @@ class _MainScreenState extends State<MainScreen> {
                 ),
                 title: Text(
                   AppLocalizations.of(context)!.commonSignOut,
-                  style: GoogleFonts.overpass(
+                  style: TextStyle(fontFamily: 'Overpass', 
                     fontSize: 20.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
@@ -483,7 +483,7 @@ class _MainScreenState extends State<MainScreen> {
                             children: [
                               Text(
                                 'Mon Chérie',
-                                style: GoogleFonts.merriweather(
+                                style: TextStyle(fontFamily: 'Merriweather', 
                                   fontSize: 34.sp,
 
                                   color: const Color.fromARGB(255, 119, 83, 92),
@@ -564,7 +564,7 @@ class _MainScreenState extends State<MainScreen> {
                                       .doc('settings')
                                       .snapshots(),
                                   builder: (context, adminSnap) {
-                                    final baseStyle = GoogleFonts.overpass(
+                                    final baseStyle = TextStyle(fontFamily: 'Overpass', 
                                       shadows: [
                                         Shadow(
                                           color: Color(0xFFFAE7F8),
@@ -731,7 +731,7 @@ class _MainScreenState extends State<MainScreen> {
                             padding: EdgeInsets.symmetric(horizontal: 15.sp),
                             child: Text(
                               AppLocalizations.of(context)!.mainPopularServices,
-                              style: GoogleFonts.overpass(
+                              style: TextStyle(fontFamily: 'Overpass', 
                                 fontSize: 20.sp,
                                 color: const Color.fromARGB(255, 119, 83, 92),
                               ),
@@ -780,7 +780,7 @@ class _MainScreenState extends State<MainScreen> {
 
                         return Wrap(
                           alignment: WrapAlignment.center,
-                          spacing: 20.w,
+                          spacing: 12.w,
                           runSpacing: 12.h,
                           children: List.generate(entries.length, (index) {
                             final entry = entries[index];
@@ -852,7 +852,7 @@ class _MainScreenState extends State<MainScreen> {
                                   AppLocalizations.of(
                                     context,
                                   )!.mainGalleryTitle,
-                                  style: GoogleFonts.overpass(
+                                  style: TextStyle(fontFamily: 'Overpass', 
                                     fontSize: 20.sp,
                                     color: const Color.fromARGB(
                                       255,
@@ -917,7 +917,6 @@ class _MainScreenState extends State<MainScreen> {
                     );
                   },
                 ),
-                
               ],
             ),
           ],
@@ -926,4 +925,3 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 }
-

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:saloon_app/l10n/app_localizations.dart';
@@ -37,7 +37,7 @@ class AdminMain extends StatelessWidget {
         ),
         title: Text(
           AppLocalizations.of(context)!.adminMainSignOutTitle,
-          style: GoogleFonts.overpass(
+          style: TextStyle(fontFamily: 'Overpass', 
             color: const Color.fromARGB(255, 119, 83, 92),
             fontWeight: FontWeight.bold,
             fontSize: 20.sp,
@@ -45,7 +45,7 @@ class AdminMain extends StatelessWidget {
         ),
         content: Text(
           AppLocalizations.of(context)!.adminMainSignOutConfirm,
-          style: GoogleFonts.overpass(
+          style: TextStyle(fontFamily: 'Overpass', 
             color: const Color.fromARGB(255, 119, 83, 92),
             fontSize: 15.sp,
           ),
@@ -56,7 +56,7 @@ class AdminMain extends StatelessWidget {
             onPressed: () => Navigator.pop(context, false),
             child: Text(
               AppLocalizations.of(context)!.commonCancel,
-              style: GoogleFonts.overpass(
+              style: TextStyle(fontFamily: 'Overpass', 
                 color: const Color.fromARGB(255, 119, 83, 92),
                 fontWeight: FontWeight.bold,
               ),
@@ -66,7 +66,7 @@ class AdminMain extends StatelessWidget {
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               AppLocalizations.of(context)!.commonSignOut,
-              style: GoogleFonts.overpass(
+              style: TextStyle(fontFamily: 'Overpass', 
                 color: const Color.fromARGB(255, 119, 83, 92),
                 fontWeight: FontWeight.bold,
               ),
@@ -85,8 +85,8 @@ class AdminMain extends StatelessWidget {
     final locale = Localizations.localeOf(context);
     final isMacedonian = locale.languageCode == 'mk';
     final dancingFont = isMacedonian
-        ? GoogleFonts.marckScript()
-        : GoogleFonts.dancingScript();
+        ? TextStyle(fontFamily: 'MarckScript', )
+        : TextStyle(fontFamily: 'DancingScript', );
     return Scaffold(
       backgroundColor: const Color(0xFFFAE7F8),
       body: AppBackground(
@@ -107,7 +107,7 @@ class AdminMain extends StatelessWidget {
                 SizedBox(height: 8.h),
                 Text(
                   AppLocalizations.of(context)!.adminMainDashboardSubtitle,
-                  style: GoogleFonts.raleway(
+                  style: TextStyle(fontFamily: 'Raleway', 
                     fontSize: 14.sp,
                     color: const Color(0xFF7B4D5A),
                     height: 1.4,
@@ -218,7 +218,7 @@ class AdminMain extends StatelessWidget {
             Text(
               title,
               
-              style: GoogleFonts.rocknRollOne(
+              style: TextStyle(fontFamily: 'RocknRollOne', 
                 
                 letterSpacing: isMacedonian?-4: 0,
                 fontSize: isMacedonian?16.5.sp :20.sp,
@@ -230,7 +230,7 @@ class AdminMain extends StatelessWidget {
             Expanded(
               child: Text(
                 subtitle,
-                style: GoogleFonts.raleway(
+                style: TextStyle(fontFamily: 'Raleway', 
                   fontSize: isMacedonian?12.sp :13.sp,
                   color: const Color(0xFF7B4D5A),
                   height: 1.45,
