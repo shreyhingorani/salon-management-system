@@ -688,7 +688,7 @@ class _LogScreenState extends State<LogScreen> {
         backgroundColor: const Color(0xFFE7D2E3),
         body: Stack(
           children: [
-            SafeArea(
+            Positioned.fill(
               child: Stack(
                 children: [
                   Positioned.fill(
@@ -750,6 +750,7 @@ class _LogScreenState extends State<LogScreen> {
                       fontWeight: FontWeight.w600,
                     ),
                   ), // unchanged
+                  SizedBox(height: 28.h),
                   Expanded(
                     child: Align(
                       alignment: Alignment.bottomCenter,

@@ -173,7 +173,7 @@ class _AdminLayerState extends State<AdminLayer> {
               shrinkWrap: true,
               itemCount: days.length,
               itemBuilder: (context, index) {
-                final dayValue = index;
+                final dayValue = index + 1;
                 return CheckboxListTile(
                   activeColor: _accentRose,
                   title: Text(
