@@ -276,9 +276,9 @@
     }
   },
   "mainGalleryTitle": "A Peek Inside",
-"adminSalonGallery": "Salon Gallery",
-"adminGalleryInstructions": "Add exactly 3 photos to showcase your salon. Tap a slot to add or replace a photo.",
-"adminGalleryUploadFailed": "Couldn't upload the photo. Please try again.",
+  "adminSalonGallery": "Salon Gallery",
+  "adminGalleryInstructions": "Add exactly 3 photos to showcase your salon. Tap a slot to add or replace a photo.",
+  "adminGalleryUploadFailed": "Couldn't upload the photo. Please try again.",
   "mainBookYourAppointment": "Book Your Appointment",
   "mainPopularServices": "Popular Services",
   "mainExploreAllServices": "Explore all services",
@@ -321,6 +321,33 @@
       }
     }
   },
+  "cartRequestCooldownTitle": "Please Wait",
+  "cartRequestCooldownMessage": "You recently sent an appointment request. Please wait {time} before sending another request.",
+  "@cartRequestCooldownMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cartRequestTryAgainIn": "Try again in {time}",
+  "@cartRequestTryAgainIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "guestBannerTitle": "You're browsing as a guest",
+  "guestBannerMessage": "Sign in to book appointments and receive appointment updates.",
+  "guestBannerSignIn": "Sign In",
+  "guestSignInTitle": "Sign in to continue",
+  "guestSignInMessage": "You need an account to book an appointment. Sign in to continue.",
+  "guestCartTitle": "Sign in to continue",
+  "guestCartMessage": "Your appointment cart is available after you sign in.",
+  "notificationBannerTitle": "Appointment notifications",
+  "notificationBannerMessage": "Stay updated when your appointment is approved, rescheduled, or cancelled.",
+  "notificationBannerButton": "Enable Notifications",
   "findUsUnableToOpenLink": "Unable to open this link.",
   "findUsBusinessHours": "Business Hours",
   "findUsLocationNotSetTitle": "Location not set yet",

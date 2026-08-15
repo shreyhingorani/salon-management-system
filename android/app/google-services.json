@@ -20,10 +20,6 @@
             "package_name": "com.example.saloon_app",
             "certificate_hash": "3e4a0be120682bd23f1c19d6f56d87e7c442578f"
           }
-        },
-        {
-          "client_id": "736249923650-v00qfbq27rfj9d0nck1df4524ch87me1.apps.googleusercontent.com",
-          "client_type": 3
         }
       ],
       "api_key": [
@@ -35,7 +31,7 @@
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "736249923650-v00qfbq27rfj9d0nck1df4524ch87me1.apps.googleusercontent.com",
+              "client_id": "736249923650-cfcum2p53s184q7b044nqao0p99lld5h.apps.googleusercontent.com",
               "client_type": 3
             },
             {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:saloon_app/l10n/app_localizations.dart';
+import 'package:saloon_app/screens/app_entry.dart';
 import 'package:saloon_app/widgets/app_background.dart';
 import 'package:saloon_app/screens/notification_permission_screen.dart';
 
@@ -32,7 +33,8 @@ class WelcomeScreen extends StatelessWidget {
 
                 Text(
                   AppLocalizations.of(context)!.welcomeTagline,
-                  style: TextStyle(fontFamily: 'Raleway', 
+                  style: TextStyle(
+                    fontFamily: 'Raleway',
                     fontSize: 12.sp,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 4,
@@ -45,7 +47,8 @@ class WelcomeScreen extends StatelessWidget {
                 Text(
                   AppLocalizations.of(context)!.welcomeTitle,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: 'RocknRollOne', 
+                  style: TextStyle(
+                    fontFamily: 'RocknRollOne',
                     fontSize: 24.sp,
                     fontWeight: FontWeight.bold,
                     color: _primary,
@@ -57,7 +60,8 @@ class WelcomeScreen extends StatelessWidget {
                 Text(
                   AppLocalizations.of(context)!.welcomeSubtitle,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: 'Raleway', 
+                  style: TextStyle(
+                    fontFamily: 'Raleway',
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w500,
                     height: 1.5,
@@ -91,10 +95,8 @@ class WelcomeScreen extends StatelessWidget {
                   height: 54.h,
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const NotificationPermissionScreen(),
-                        ),
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(builder: (_) => const AppEntry()),
                       );
                     },
                     style: ElevatedButton.styleFrom(
@@ -111,11 +113,11 @@ class WelcomeScreen extends StatelessWidget {
                       children: [
                         Text(
                           AppLocalizations.of(context)!.welcomeGetStarted,
-                          style: TextStyle(fontFamily: 'Raleway', 
+                          style: TextStyle(
+                            fontFamily: 'Raleway',
                             fontSize: 20.sp,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.3,
-                            
                           ),
                         ),
                         SizedBox(width: 8.w),

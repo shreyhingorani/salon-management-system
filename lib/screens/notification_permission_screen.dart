@@ -5,6 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:saloon_app/l10n/app_localizations.dart';
 import 'package:saloon_app/screens/app_entry.dart';
 import 'package:saloon_app/screens/log_screen.dart';
+import 'package:saloon_app/services/onesignal_service.dart';
 import 'package:saloon_app/widgets/app_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -29,15 +30,8 @@ class _NotificationPermissionScreenState
     setState(() => _requesting = true);
 
     try {
-      final settings = await FirebaseMessaging.instance.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
-      debugPrint(
-        'Notification permission status: ${settings.authorizationStatus}',
-      );
-    } catch (e) {
+  await OneSignalService().requestPermission();
+} catch (e) {
       debugPrint('Failed to request notification permission: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

@@ -450,6 +450,49 @@ class AppLocalizationsMk extends AppLocalizations {
   }
 
   @override
+  String get cartRequestCooldownTitle => 'Почекајте';
+
+  @override
+  String cartRequestCooldownMessage(String time) {
+    return 'Неодамна испративте барање за термин. Почекајте уште $time пред да испратите ново барање.';
+  }
+
+  @override
+  String cartRequestTryAgainIn(String time) {
+    return 'Обидете се повторно за $time';
+  }
+
+  @override
+  String get guestBannerTitle => 'Прелистувате како гостин';
+
+  @override
+  String get guestBannerMessage => 'Најавете се за да резервирате термин и да добивате известувања за вашите термини.';
+
+  @override
+  String get guestBannerSignIn => 'Најави се';
+
+  @override
+  String get guestSignInTitle => 'Најавете се за да продолжите';
+
+  @override
+  String get guestSignInMessage => 'Потребна ви е сметка за да резервирате термин. Најавете се за да продолжите.';
+
+  @override
+  String get guestCartTitle => 'Најавете се за да продолжите';
+
+  @override
+  String get guestCartMessage => 'Вашата кошничка за термин е достапна откако ќе се најавите.';
+
+  @override
+  String get notificationBannerTitle => 'Известувања за термини';
+
+  @override
+  String get notificationBannerMessage => 'Бидете информирани кога вашиот термин е одобрен, презакажан или откажан.';
+
+  @override
+  String get notificationBannerButton => 'Овозможи известувања';
+
+  @override
   String get findUsUnableToOpenLink => 'Не може да се отвори оваа врска.';
 
   @override

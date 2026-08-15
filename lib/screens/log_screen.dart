@@ -12,7 +12,9 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 class LogScreen extends StatefulWidget {
-  const LogScreen({super.key});
+  final VoidCallback? onAuthenticated;
+
+  const LogScreen({super.key, this.onAuthenticated});
   @override
   State<LogScreen> createState() => _LogScreenState();
 }
@@ -26,20 +28,35 @@ class _LogScreenState extends State<LogScreen> {
   }
 
   Future<void> _initGoogleSignIn() async {
-    try {
-      await GoogleSignIn.instance.initialize();
-
-      GoogleSignIn.instance.authenticationEvents.listen((event) async {
-        if (event is GoogleSignInAuthenticationEventSignIn) {
-          await _completeGoogleSignIn(event.user);
-        }
-      });
-    } catch (e) {
-      debugPrint('Google Sign-In initialization error: $e');
-    } finally {
+    if (kIsWeb) {
       if (mounted) {
         setState(() {
           googleReady = true;
+        });
+      }
+      return;
+    }
+
+    try {
+      await GoogleSignIn.instance.initialize(
+        serverClientId:
+            '736249923650-cfcum2p53s184q7b044nqao0p99lld5h.apps.googleusercontent.com',
+      );
+
+      debugPrint('Google Sign-In initialized successfully.');
+
+      if (mounted) {
+        setState(() {
+          googleReady = true;
+        });
+      }
+    } catch (e, stackTrace) {
+      debugPrint('Google Sign-In initialization error: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (mounted) {
+        setState(() {
+          googleReady = false;
         });
       }
     }
@@ -71,21 +88,39 @@ class _LogScreenState extends State<LogScreen> {
     try {
       final idToken = googleUser.authentication.idToken;
 
+      if (idToken == null || idToken.isEmpty) {
+        throw Exception('Google did not return an ID token.');
+      }
+
       final credential = GoogleAuthProvider.credential(idToken: idToken);
 
       final userCred = await FirebaseAuth.instance.signInWithCredential(
         credential,
       );
 
-      final user = userCred.user!;
+      final user = userCred.user;
+
+      if (user == null) {
+        throw Exception('Firebase did not return a user after Google Sign-In.');
+      }
 
       await _finishFirebaseGoogleSignIn(user);
+      widget.onAuthenticated?.call();
     } on FirebaseAuthException catch (e) {
+      debugPrint(
+        'Firebase Google Sign-In error: '
+        '${e.code} - ${e.message}',
+      );
       handleAuthError(e);
-    } catch (e) {
-      showErrors([
-        AppLocalizations.of(context)!.authGenericError(e.toString()),
-      ]);
+    } catch (e, stackTrace) {
+      debugPrint('Google Sign-In failed: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (mounted) {
+        showErrors([
+          AppLocalizations.of(context)!.authGenericError(e.toString()),
+        ]);
+      }
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -108,8 +143,13 @@ class _LogScreenState extends State<LogScreen> {
 
         if (user != null) {
           await _finishFirebaseGoogleSignIn(user);
+          widget.onAuthenticated?.call();
         }
+        
       } on FirebaseAuthException catch (e) {
+        debugPrint(
+          'Web FirebaseAuthException during signInWithPopup: ${e.code} ${e.message}',
+        );
         if (e.code != 'popup-closed-by-user' &&
             e.code != 'cancelled-popup-request') {
           handleAuthError(e);
@@ -659,6 +699,7 @@ class _LogScreenState extends State<LogScreen> {
         password: password.text.trim(),
       );
       loginAttempts = 0;
+      widget.onAuthenticated?.call();
     } on FirebaseAuthException catch (e) {
       failedLoginAttempt();
       handleAuthError(e);
@@ -1067,7 +1108,9 @@ class _LogScreenState extends State<LogScreen> {
                                               ),
                                               elevation: 0,
                                             ),
-                                            onPressed: isLoading ? null : signInWithGoogle,
+                                            onPressed: isLoading
+                                                ? null
+                                                : signInWithGoogle,
                                             child: Row(
                                               mainAxisSize: MainAxisSize.min,
                                               mainAxisAlignment:

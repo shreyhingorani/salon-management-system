@@ -1,0 +1,400 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =====================================================================
+    // HELPERS
+    // =====================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // Admin flag lives only on the caller's own user doc and is never
+    // client-writable (see users/{uid} rules below), so this cannot be spoofed.
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    function affectedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // Mirrors penalty_utils.dart's firstBlockThresholdPoints / secondBlockThresholdPoints.
+    function firstBlockThresholdPoints() {
+      return 8;
+    }
+
+    function secondBlockThresholdPoints() {
+      return 15;
+    }
+
+    // =====================================================================
+    // users/{uid}
+    // =====================================================================
+    match /users/{uid} {
+
+      // Reads: only the owner may read their own profile. No client-side
+      // querying of this collection is permitted (an unauthenticated
+      // email-existence lookup exists in the app's password-reset flow —
+      // that cannot be done safely via Firestore rules, since a query
+      // cannot be restricted to "only the matching row" without exposing
+      // the whole collection to list access. Use sendPasswordResetEmail
+      // directly instead of pre-checking existence).
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if false;
+
+      // Signup (email/password createUser() and Google signInWithGoogle()).
+      // Forces isAdmin:false and the exact starting shape the app writes,
+      // so a client can never create itself as an admin or with pre-seeded
+      // penalty/block state.
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly([
+             'name', 'email', 'createdAt', 'cartMap', 'cart_status',
+             'penaltyPoints', 'blockedUntil', 'lastPenaltyAt',
+             'verificationSentAt', 'isAdmin'
+           ])
+        && request.resource.data.keys().hasAll([
+             'name', 'email', 'createdAt', 'cartMap', 'cart_status',
+             'penaltyPoints', 'blockedUntil', 'lastPenaltyAt', 'isAdmin'
+           ])
+        && request.resource.data.name is string
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.cartMap == {}
+        && request.resource.data.cart_status == 'open'
+        && request.resource.data.penaltyPoints == 0
+        && request.resource.data.blockedUntil == null
+        && request.resource.data.lastPenaltyAt == null
+        && request.resource.data.isAdmin == false
+        && (
+             !('verificationSentAt' in request.resource.data.keys()) ||
+             request.resource.data.verificationSentAt == request.time
+           );
+
+      // Cart mutation: main_screen.dart / services_screen.dart add an item
+      // via 'cartMap.$key', cart_screen.dart removes one via
+      // FieldValue.delete(). Both only ever touch the cartMap field.
+      allow update: if isOwner(uid)
+        && affectedKeys().hasOnly(['cartMap']);
+      // Customer: start the cooldown when submitting a new appointment request.
+allow update: if isOwner(uid)
+  && affectedKeys().hasOnly(['lastAppointmentRequestAt'])
+  && request.resource.data.lastAppointmentRequestAt == request.time
+  && (
+    !('lastAppointmentRequestAt' in resource.data.keys()) ||
+    resource.data.lastAppointmentRequestAt <=
+      request.time - duration.value(2, 'm')
+  );
+      // Cancellation penalty self-update (cart_screen.dart cancel flow —
+      // both the "cancel from rescheduling" card and the "cancel approved
+      // booking" button use this same users/{uid} write shape).
+      // Scoped to exactly the three fields the app writes. Points can only
+      // move up, and by at most 5 per write — calculateCancellationPenalty()
+      // never returns more than 5 for a single cancellation, so a larger
+      // jump can only mean a forged request. The timestamp must be the
+      // server clock. blockedUntil, when touched, must actually be null
+      // ONLY IF unchanged (the app never explicitly nulls it) — if present
+      // in the write it must be a future timestamp whose distance from now
+      // matches the block tier implied by the new point total, which stops
+      // a client from writing a huge penaltyPoints value while leaving
+      // blockedUntil untouched/null to dodge the block entirely.
+      allow update: if isOwner(uid)
+        && affectedKeys().hasOnly(['penaltyPoints', 'lastPenaltyAt', 'blockedUntil'])
+        && request.resource.data.penaltyPoints is int
+        && request.resource.data.penaltyPoints >= resource.data.penaltyPoints
+        && request.resource.data.penaltyPoints <= resource.data.penaltyPoints + 5
+        && request.resource.data.lastPenaltyAt == request.time
+        && (
+             request.resource.data.penaltyPoints < firstBlockThresholdPoints() ||
+             (
+               'blockedUntil' in affectedKeys() &&
+               request.resource.data.blockedUntil is timestamp &&
+               request.resource.data.blockedUntil > request.time &&
+               (
+                 (
+                   request.resource.data.penaltyPoints >= secondBlockThresholdPoints() &&
+                   request.resource.data.blockedUntil >= request.time + duration.value(29, 'd') &&
+                   request.resource.data.blockedUntil <= request.time + duration.value(31, 'd')
+                 ) ||
+                 (
+                   request.resource.data.penaltyPoints < secondBlockThresholdPoints() &&
+                   request.resource.data.blockedUntil >= request.time + duration.value(6, 'd') &&
+                   request.resource.data.blockedUntil <= request.time + duration.value(8, 'd')
+                 )
+               )
+             )
+           );
+      allow update: if isAdmin()
+  && affectedKeys().hasOnly(['penaltyPoints'])
+  && request.resource.data.penaltyPoints is int
+  && request.resource.data.penaltyPoints <= resource.data.penaltyPoints
+  && request.resource.data.penaltyPoints >= resource.data.penaltyPoints - 1;
+        // Admin: marking a customer absent adds the no-show penalty.
+      allow update: if isAdmin()
+        && affectedKeys().hasOnly([
+          'penaltyPoints',
+          'lastPenaltyAt',
+          'blockedUntil'
+        ])
+        && request.resource.data.penaltyPoints is int
+        && request.resource.data.penaltyPoints ==
+            resource.data.penaltyPoints + 8
+        && request.resource.data.lastPenaltyAt == request.time
+        && request.resource.data.blockedUntil is timestamp
+        && request.resource.data.blockedUntil > request.time
+        && (
+          (
+            request.resource.data.penaltyPoints >= secondBlockThresholdPoints()
+            && request.resource.data.blockedUntil >=
+                request.time + duration.value(29, 'd')
+            && request.resource.data.blockedUntil <=
+                request.time + duration.value(31, 'd')
+          )
+          ||
+          (
+            request.resource.data.penaltyPoints >= firstBlockThresholdPoints()
+            && request.resource.data.penaltyPoints <
+                secondBlockThresholdPoints()
+            && request.resource.data.blockedUntil >=
+                request.time + duration.value(6, 'd')
+            && request.resource.data.blockedUntil <=
+                request.time + duration.value(8, 'd')
+          )
+        );
+      allow delete: if false;
+    }
+
+    // =====================================================================
+    // appointments/{appointmentId}
+    // =====================================================================
+    match /appointments/{appointmentId} {
+
+      // Reads: owner can read/query their own appointments (cart_screen.dart,
+      // services_screen.dart active-booking checks). Admin can read/query
+      // the full collection (request_list.dart, schedule_screen.dart).
+      allow get: if isSignedIn() &&
+        (resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() &&
+        (isAdmin() || resource.data.userId == request.auth.uid);
+
+      // Create: cart_screen.dart booking. Always starts 'pending' and owned
+      // by the caller; approval/rejection/cancellation timestamps must start
+      // null (only the corresponding admin/customer action may set them).
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+             'userId', 'customerName', 'cartSnapshot', 'status', 'date',
+             'appointmentAt', 'rescheduleRequestMessage', 'createdAt',
+             'approvedAt', 'cancelledAt', 'rejectedAt', 'cancelledFromStatus'
+           ])
+        && request.resource.data.keys().hasAll([
+             'userId', 'customerName', 'cartSnapshot', 'status', 'date',
+             'appointmentAt', 'createdAt'
+           ])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.cartSnapshot is map
+        && request.resource.data.cartSnapshot ==
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.cartMap
+        && request.resource.data.customerName ==
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.name
+        && request.resource.data.date is timestamp
+        && request.resource.data.appointmentAt is timestamp
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.approvedAt == null
+        && request.resource.data.cancelledAt == null
+        && request.resource.data.rejectedAt == null
+        && request.resource.data.cancelledFromStatus == null
+
+&& (
+  !('lastAppointmentRequestAt' in
+      get(
+        /databases/$(database)/documents/users/$(request.auth.uid)
+      ).data.keys()) ||
+  get(
+    /databases/$(database)/documents/users/$(request.auth.uid)
+  ).data.lastAppointmentRequestAt <=
+    request.time - duration.value(2, 'm')
+)
+
+&& getAfter(
+  /databases/$(database)/documents/users/$(request.auth.uid)
+).data.lastAppointmentRequestAt == request.time;
+
+      // Customer: submit a new time after admin requested a reschedule
+      // (cart_screen.dart "Submit New Time").
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.status == 'rescheduling'
+        && affectedKeys().hasOnly(['appointmentAt', 'status', 'rescheduleRequestMessage'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.rescheduleRequestMessage == null
+        && request.resource.data.appointmentAt is timestamp;
+
+      // Customer: cancel an approved appointment (penalty path).
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.status == 'approved'
+        && affectedKeys().hasOnly(['status', 'cancelledAt', 'cancelledFromStatus'])
+        && request.resource.data.status == 'cancelled'
+        && request.resource.data.cancelledFromStatus == 'approved'
+        && request.resource.data.cancelledAt == request.time;
+
+      // Customer: cancel while a reschedule is pending their response
+      // (cart_screen.dart's "Cancel" button on the needsReschedule card).
+      // This path writes only status + cancelledAt — no cancelledFromStatus.
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.status == 'rescheduling'
+        && affectedKeys().hasOnly(['status', 'cancelledAt'])
+        && request.resource.data.status == 'cancelled'
+        && request.resource.data.cancelledAt == request.time;
+
+      // Customer: cancel a still-pending request outright (no penalty).
+      allow delete: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.status == 'pending';
+
+      // Admin: approve a pending request.
+      allow update: if isAdmin()
+        && resource.data.status == 'pending'
+        && affectedKeys().hasOnly(['status', 'approvedAt'])
+        && request.resource.data.status == 'approved'
+        && request.resource.data.approvedAt == request.time;
+
+      // Admin: reject a pending request.
+      allow update: if isAdmin()
+        && resource.data.status == 'pending'
+        && affectedKeys().hasOnly(['status', 'rejectedAt'])
+        && request.resource.data.status == 'rejected'
+        && request.resource.data.rejectedAt == request.time;
+
+      // Admin: request a reschedule, from either pending or approved.
+      allow update: if isAdmin()
+        && (resource.data.status == 'pending' || resource.data.status == 'approved')
+        && affectedKeys().hasOnly(['status', 'rescheduleRequestMessage'])
+        && request.resource.data.status == 'rescheduling'
+        && request.resource.data.rescheduleRequestMessage is string;
+
+      // Admin: mark an approved appointment completed.
+      allow update: if isAdmin()
+        && resource.data.status == 'approved'
+        && affectedKeys().hasOnly(['status', 'completedAt'])
+        && request.resource.data.status == 'completed'
+        && request.resource.data.completedAt == request.time;
+
+      // Admin: mark an approved appointment as a no-show.
+      allow update: if isAdmin()
+        && resource.data.status == 'approved'
+        && affectedKeys().hasOnly(['status', 'absentAt'])
+        && request.resource.data.status == 'absent'
+        && request.resource.data.absentAt == request.time;
+    }
+
+    // =====================================================================
+    // services/{categoryId} and services/{categoryId}/items/{itemId}
+    // =====================================================================
+    match /services/{categoryId} {
+
+      // Public (any signed-in user, customer or admin) service browsing.
+      allow read: if true;
+
+      // Admin: create category (services_screen.dart new-category FAB).
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name'])
+        && request.resource.data.name is string;
+
+      // Admin: rename category.
+      allow update: if isAdmin()
+        && affectedKeys().hasOnly(['name'])
+        && request.resource.data.name is string;
+
+      // Admin: delete category (app deletes all child items first, then
+      // the category doc itself — both governed by these rules).
+      allow delete: if isAdmin();
+
+      match /items/{itemId} {
+  allow read: if true;
+
+        // Admin: create item.
+        allow create: if isAdmin()
+          && request.resource.data.keys().hasOnly(['name', 'price', 'options'])
+          && request.resource.data.keys().hasAll(['name'])
+          && request.resource.data.name is string;
+
+        // Admin: edit item (name/price/options, any subset).
+        allow update: if isAdmin()
+          && affectedKeys().hasOnly(['name', 'price', 'options']);
+
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Collection-group read access for cart_screen.dart's
+    // collectionGroup('items').snapshots() cart-total calculation.
+    // Writes to items are governed solely by the nested rule above.
+    match /{path=**}/items/{itemId} {
+      allow read: if isSignedIn();
+    }
+
+    // =====================================================================
+    // admin/settings
+    // =====================================================================
+    match /admin/settings {
+
+      // Read by any signed-in user: business hours, off days, booking
+      // window, contact info, and popular services are all shown to
+      // customers (main_screen, cart_screen, findushere, schedule_screen)
+      // as well as the admin panel.
+      allow read: if true;
+
+      // app_entry.dart's _ensureAdminSettingsExist() runs for every signed-in
+      // verified user (not just admins) the first time the doc is missing,
+      // and always writes this exact default shape.
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly([
+             'initialTime', 'finalTime', 'maxInFutureDays', 'workingDays',
+             'offDays', 'popularServices', 'locationLat', 'locationLng',
+             'phoneNumber', 'whatsappNumber', 'instagramHandle'
+           ])
+        && request.resource.data.initialTime == '09:00'
+        && request.resource.data.finalTime == '18:00'
+        && request.resource.data.maxInFutureDays == 30
+        && request.resource.data.workingDays == [1, 2, 3, 4, 5]
+        && request.resource.data.offDays == []
+        && request.resource.data.popularServices == []
+        && request.resource.data.locationLat == null
+        && request.resource.data.locationLng == null
+        && request.resource.data.phoneNumber == ''
+        && request.resource.data.whatsappNumber == ''
+        && request.resource.data.instagramHandle == '';
+
+      // Admin: every settings edit in admin_layer.dart (business hours,
+      // booking window, off days, popular services, location/address,
+      // phone/WhatsApp/Instagram).
+      allow update: if isAdmin()
+        && affectedKeys().hasOnly([
+             'initialTime', 'finalTime', 'maxInFutureDays', 'workingDays',
+             'offDays', 'popularServices', 'locationLat', 'locationLng',
+             'address', 'phoneNumber', 'whatsappNumber', 'instagramHandle',
+             'galleryImages'
+           ]);
+
+      allow delete: if false;
+    }
+
+    // =====================================================================
+    // Everything else: no matching operation was found in the codebase.
+    // =====================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

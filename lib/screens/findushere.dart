@@ -76,17 +76,25 @@ class _FindUsHereState extends State<FindUsHere> {
 
     for (final item in items) {
       if (item is int) {
-        result.add(((item % 7) + 7) % 7);
+        if (item >= 1 && item <= 7) {
+          // Firestore stores Monday-Sunday as 1-7.
+          // Find Us Here uses 0-6 for the display list.
+          result.add(item - 1);
+        }
       } else if (item is num) {
-        result.add(((item.toInt() % 7) + 7) % 7);
+        final parsed = item.toInt();
+        if (parsed >= 1 && parsed <= 7) {
+          result.add(parsed - 1);
+        }
       } else if (item is String) {
         final normalized = item.trim().toLowerCase();
+
         if (_dayNameToIndex.containsKey(normalized)) {
           result.add(_dayNameToIndex[normalized]!);
         } else {
           final parsed = int.tryParse(normalized);
-          if (parsed != null) {
-            result.add(((parsed % 7) + 7) % 7);
+          if (parsed != null && parsed >= 1 && parsed <= 7) {
+            result.add(parsed - 1);
           }
         }
       }
@@ -106,7 +114,11 @@ class _FindUsHereState extends State<FindUsHere> {
         content: Text(
           message,
           textAlign: TextAlign.center,
-          style: TextStyle(fontFamily: 'RocknRollOne', fontSize: 15.sp, color: _textColor),
+          style: TextStyle(
+            fontFamily: 'RocknRollOne',
+            fontSize: 15.sp,
+            color: _textColor,
+          ),
         ),
       ),
     );
@@ -134,7 +146,8 @@ class _FindUsHereState extends State<FindUsHere> {
       padding: EdgeInsets.only(bottom: 10.h),
       child: Text(
         title,
-        style: TextStyle(fontFamily: 'Overpass', 
+        style: TextStyle(
+          fontFamily: 'Overpass',
           fontSize: 20.sp,
           fontWeight: FontWeight.w700,
           color: _textColor,
@@ -171,7 +184,8 @@ class _FindUsHereState extends State<FindUsHere> {
               Expanded(
                 child: Text(
                   label,
-                  style: TextStyle(fontFamily: 'Overpass', 
+                  style: TextStyle(
+                    fontFamily: 'Overpass',
                     fontSize: 18.sp,
                     color: _textColor,
                     fontWeight: FontWeight.w600,
@@ -224,7 +238,8 @@ class _FindUsHereState extends State<FindUsHere> {
                   children: [
                     Text(
                       title,
-                      style: TextStyle(fontFamily: 'Overpass', 
+                      style: TextStyle(
+                        fontFamily: 'Overpass',
                         fontSize: 17.sp,
                         fontWeight: FontWeight.w700,
                         color: _textColor,
@@ -234,7 +249,8 @@ class _FindUsHereState extends State<FindUsHere> {
                     Text(
                       subtitle,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontFamily: 'Raleway', 
+                      style: TextStyle(
+                        fontFamily: 'Raleway',
                         fontSize: 14.sp,
                         fontWeight: FontWeight.w500,
                         color: _textColor.withOpacity(0.75),
@@ -262,7 +278,8 @@ class _FindUsHereState extends State<FindUsHere> {
           Expanded(
             child: Text(
               address,
-              style: TextStyle(fontFamily: 'Raleway', 
+              style: TextStyle(
+                fontFamily: 'Raleway',
                 fontSize: 15.sp,
                 fontWeight: FontWeight.w600,
                 color: _textColor.withOpacity(0.85),
@@ -289,7 +306,8 @@ class _FindUsHereState extends State<FindUsHere> {
       ),
       child: Text(
         label,
-        style: TextStyle(fontFamily: 'Raleway', 
+        style: TextStyle(
+          fontFamily: 'Raleway',
           fontSize: 15.sp,
           fontWeight: FontWeight.w600,
           color: _textColor,
@@ -311,7 +329,8 @@ class _FindUsHereState extends State<FindUsHere> {
       ),
       child: Text(
         label,
-        style: TextStyle(fontFamily: 'Raleway', 
+        style: TextStyle(
+          fontFamily: 'Raleway',
           fontSize: 13.sp,
           fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
           color: isActive ? _textColor : _textColor.withOpacity(0.35),
@@ -359,7 +378,8 @@ class _FindUsHereState extends State<FindUsHere> {
                 SizedBox(width: 8.w),
                 Text(
                   AppLocalizations.of(context)!.findUsBusinessHours,
-                  style: TextStyle(fontFamily: 'Overpass', 
+                  style: TextStyle(
+                    fontFamily: 'Overpass',
                     fontSize: 17.sp,
                     fontWeight: FontWeight.w700,
                     color: _textColor,
@@ -465,7 +485,8 @@ class _FindUsHereState extends State<FindUsHere> {
                 SizedBox(height: 12.h),
                 Text(
                   title,
-                  style: TextStyle(fontFamily: 'Overpass', 
+                  style: TextStyle(
+                    fontFamily: 'Overpass',
                     fontSize: 18.sp,
                     fontWeight: FontWeight.w700,
                     color: _textColor,
@@ -475,7 +496,8 @@ class _FindUsHereState extends State<FindUsHere> {
                 Text(
                   subtitle,
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: 'Raleway', 
+                  style: TextStyle(
+                    fontFamily: 'Raleway',
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w500,
                     color: _textColor.withOpacity(0.75),
@@ -508,7 +530,8 @@ class _FindUsHereState extends State<FindUsHere> {
             Expanded(
               child: Text(
                 AppLocalizations.of(context)!.findUsContactNotConfigured,
-                style: TextStyle(fontFamily: 'Raleway', 
+                style: TextStyle(
+                  fontFamily: 'Raleway',
                   fontSize: 15.sp,
                   fontWeight: FontWeight.w500,
                   color: _textColor.withOpacity(0.85),
@@ -540,7 +563,8 @@ class _FindUsHereState extends State<FindUsHere> {
             Expanded(
               child: Text(
                 AppLocalizations.of(context)!.findUsDirectionsPlaceholder,
-                style: TextStyle(fontFamily: 'Raleway', 
+                style: TextStyle(
+                  fontFamily: 'Raleway',
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
                   color: _textColor.withOpacity(0.8),
@@ -558,11 +582,11 @@ class _FindUsHereState extends State<FindUsHere> {
   Widget build(BuildContext context) {
     final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
     final dancingFont = isMacedonian
-        ? TextStyle(fontFamily: 'MarckScript', )
-        : TextStyle(fontFamily: 'DancingScript', );
+        ? TextStyle(fontFamily: 'MarckScript')
+        : TextStyle(fontFamily: 'DancingScript');
     final rockFont = isMacedonian
-        ? TextStyle(fontFamily: 'Comfortaa', )
-        : TextStyle(fontFamily: 'RocknRollOne', );
+        ? TextStyle(fontFamily: 'Comfortaa')
+        : TextStyle(fontFamily: 'RocknRollOne');
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(
@@ -624,7 +648,8 @@ class _FindUsHereState extends State<FindUsHere> {
                   child: Text(
                     AppLocalizations.of(context)!.findUsLoadError,
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontFamily: 'Raleway', 
+                    style: TextStyle(
+                      fontFamily: 'Raleway',
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w500,
                       color: _textColor,

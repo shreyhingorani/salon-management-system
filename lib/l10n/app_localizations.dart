@@ -941,6 +941,84 @@ abstract class AppLocalizations {
   /// **'You can book again on {date}.'**
   String cartBookAgainOn(String date);
 
+  /// No description provided for @cartRequestCooldownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please Wait'**
+  String get cartRequestCooldownTitle;
+
+  /// No description provided for @cartRequestCooldownMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You recently sent an appointment request. Please wait {time} before sending another request.'**
+  String cartRequestCooldownMessage(String time);
+
+  /// No description provided for @cartRequestTryAgainIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again in {time}'**
+  String cartRequestTryAgainIn(String time);
+
+  /// No description provided for @guestBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re browsing as a guest'**
+  String get guestBannerTitle;
+
+  /// No description provided for @guestBannerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to book appointments and receive appointment updates.'**
+  String get guestBannerMessage;
+
+  /// No description provided for @guestBannerSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In'**
+  String get guestBannerSignIn;
+
+  /// No description provided for @guestSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue'**
+  String get guestSignInTitle;
+
+  /// No description provided for @guestSignInMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You need an account to book an appointment. Sign in to continue.'**
+  String get guestSignInMessage;
+
+  /// No description provided for @guestCartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to continue'**
+  String get guestCartTitle;
+
+  /// No description provided for @guestCartMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your appointment cart is available after you sign in.'**
+  String get guestCartMessage;
+
+  /// No description provided for @notificationBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment notifications'**
+  String get notificationBannerTitle;
+
+  /// No description provided for @notificationBannerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay updated when your appointment is approved, rescheduled, or cancelled.'**
+  String get notificationBannerMessage;
+
+  /// No description provided for @notificationBannerButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Notifications'**
+  String get notificationBannerButton;
+
   /// No description provided for @findUsUnableToOpenLink.
   ///
   /// In en, this message translates to:

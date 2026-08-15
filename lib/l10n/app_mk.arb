@@ -276,9 +276,9 @@
     }
   },
   "mainGalleryTitle": "Поглед од внатре",
-"adminSalonGallery": "Галерија на салонот",
-"adminGalleryInstructions": "Додадете точно 3 фотографии за да го прикажете вашиот салон. Допрете на слот за да додадете или замените фотографија.",
-"adminGalleryUploadFailed": "Не можевме да ја прикачиме фотографијата. Обидете се повторно.",
+  "adminSalonGallery": "Галерија на салонот",
+  "adminGalleryInstructions": "Додадете точно 3 фотографии за да го прикажете вашиот салон. Допрете на слот за да додадете или замените фотографија.",
+  "adminGalleryUploadFailed": "Не можевме да ја прикачиме фотографијата. Обидете се повторно.",
   "mainBookYourAppointment": "Закажи термин",
   "mainPopularServices": "Популарни услуги",
   "mainExploreAllServices": "Разгледајте ги сите услуги",
@@ -321,6 +321,33 @@
       }
     }
   },
+  "cartRequestCooldownTitle": "Почекајте",
+  "cartRequestCooldownMessage": "Неодамна испративте барање за термин. Почекајте уште {time} пред да испратите ново барање.",
+  "@cartRequestCooldownMessage": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cartRequestTryAgainIn": "Обидете се повторно за {time}",
+  "@cartRequestTryAgainIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "guestBannerTitle": "Прелистувате како гостин",
+  "guestBannerMessage": "Најавете се за да резервирате термин и да добивате известувања за вашите термини.",
+  "guestBannerSignIn": "Најави се",
+  "guestSignInTitle": "Најавете се за да продолжите",
+  "guestSignInMessage": "Потребна ви е сметка за да резервирате термин. Најавете се за да продолжите.",
+  "guestCartTitle": "Најавете се за да продолжите",
+  "guestCartMessage": "Вашата кошничка за термин е достапна откако ќе се најавите.",
+  "notificationBannerTitle": "Известувања за термини",
+  "notificationBannerMessage": "Бидете информирани кога вашиот термин е одобрен, презакажан или откажан.",
+  "notificationBannerButton": "Овозможи известувања",
   "findUsUnableToOpenLink": "Не може да се отвори оваа врска.",
   "findUsBusinessHours": "Работно време",
   "findUsLocationNotSetTitle": "Локацијата сè уште не е поставена",

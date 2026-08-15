@@ -37,10 +37,11 @@ class _AdminLayerState extends State<AdminLayer> {
 
   TextStyle get _rockFont => _isMacedonian
       ? TextStyle(fontFamily: 'Comfortaa', fontWeight: FontWeight.bold)
-      : TextStyle(fontFamily: 'RocknRollOne', );
+      : TextStyle(fontFamily: 'RocknRollOne');
 
-  TextStyle get _dancingFont =>
-      _isMacedonian ? TextStyle(fontFamily: 'MarckScript', ) : TextStyle(fontFamily: 'DancingScript', );
+  TextStyle get _dancingFont => _isMacedonian
+      ? TextStyle(fontFamily: 'MarckScript')
+      : TextStyle(fontFamily: 'DancingScript');
 
   Future<void> _pickGalleryImage(int index) async {
     final picker = ImagePicker();
@@ -178,7 +179,8 @@ class _AdminLayerState extends State<AdminLayer> {
                   activeColor: _accentRose,
                   title: Text(
                     days[index],
-                    style: TextStyle(fontFamily: 'Overpass', 
+                    style: TextStyle(
+                      fontFamily: 'Overpass',
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w500,
                       color: _primaryText,
@@ -205,7 +207,8 @@ class _AdminLayerState extends State<AdminLayer> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppLocalizations.of(context)!.commonCancel,
-              style: TextStyle(fontFamily: 'Overpass', 
+              style: TextStyle(
+                fontFamily: 'Overpass',
                 fontSize: 14.sp,
                 fontWeight: FontWeight.bold,
                 color: _primaryText,
@@ -219,7 +222,8 @@ class _AdminLayerState extends State<AdminLayer> {
             },
             child: Text(
               AppLocalizations.of(context)!.commonSave,
-              style: TextStyle(fontFamily: 'Overpass', 
+              style: TextStyle(
+                fontFamily: 'Overpass',
                 fontSize: 14.sp,
                 fontWeight: FontWeight.bold,
                 color: _primaryText,
@@ -273,7 +277,8 @@ class _AdminLayerState extends State<AdminLayer> {
                           return ExpansionTile(
                             title: Text(
                               serviceDoc['name'],
-                              style: TextStyle(fontFamily: 'Overpass', 
+                              style: TextStyle(
+                                fontFamily: 'Overpass',
                                 fontSize: 18.sp,
                                 fontWeight: FontWeight.w600,
                                 color: _primaryText,
@@ -302,7 +307,8 @@ class _AdminLayerState extends State<AdminLayer> {
                                         return ListTile(
                                           title: Text(
                                             item['name'],
-                                            style: TextStyle(fontFamily: 'Overpass', 
+                                            style: TextStyle(
+                                              fontFamily: 'Overpass',
                                               fontSize: 15.sp,
                                               fontWeight: FontWeight.w600,
                                               color: _primaryText,
@@ -322,7 +328,8 @@ class _AdminLayerState extends State<AdminLayer> {
                                       return ExpansionTile(
                                         title: Text(
                                           item['name'],
-                                          style: TextStyle(fontFamily: 'Overpass', 
+                                          style: TextStyle(
+                                            fontFamily: 'Overpass',
                                             fontSize: 15.sp,
                                             fontWeight: FontWeight.w600,
                                             color: _primaryText,
@@ -334,7 +341,8 @@ class _AdminLayerState extends State<AdminLayer> {
                                             return ListTile(
                                               title: Text(
                                                 options[i]['key'],
-                                                style: TextStyle(fontFamily: 'Overpass', 
+                                                style: TextStyle(
+                                                  fontFamily: 'Overpass',
                                                   fontSize: 14.sp,
                                                   fontWeight: FontWeight.w600,
                                                   color: _primaryText,
@@ -475,7 +483,8 @@ class _AdminLayerState extends State<AdminLayer> {
           decoration: InputDecoration(
             hintText: AppLocalizations.of(context)!.adminEnterFieldHint(label),
             prefixText: prefixText,
-            prefixStyle: TextStyle(fontFamily: 'Overpass', 
+            prefixStyle: TextStyle(
+              fontFamily: 'Overpass',
               color: _primaryText,
               fontWeight: FontWeight.w600,
             ),
@@ -499,7 +508,8 @@ class _AdminLayerState extends State<AdminLayer> {
             onPressed: () => Navigator.pop(context, controller.text.trim()),
             child: Text(
               AppLocalizations.of(context)!.commonSave,
-              style: TextStyle(fontFamily: 'Overpass', 
+              style: TextStyle(
+                fontFamily: 'Overpass',
                 fontWeight: FontWeight.bold,
                 color: _primaryText,
               ),
@@ -581,7 +591,8 @@ class _AdminLayerState extends State<AdminLayer> {
                 children: [
                   Text(
                     label,
-                    style: TextStyle(fontFamily: 'Overpass', 
+                    style: TextStyle(
+                      fontFamily: 'Overpass',
                       fontSize: 12.sp,
                       color: _primaryText.withOpacity(0.7),
                       fontWeight: FontWeight.w500,
@@ -592,7 +603,8 @@ class _AdminLayerState extends State<AdminLayer> {
                     hasValue
                         ? value
                         : AppLocalizations.of(context)!.adminNotAddedYet,
-                    style: TextStyle(fontFamily: 'Overpass', 
+                    style: TextStyle(
+                      fontFamily: 'Overpass',
                       fontSize: 16.sp,
                       fontWeight: FontWeight.w600,
                       color: _primaryText,
@@ -729,7 +741,8 @@ class _AdminLayerState extends State<AdminLayer> {
                           children: [
                             Text(
                               AppLocalizations.of(context)!.adminOpening,
-                              style: TextStyle(fontFamily: 'Overpass', 
+                              style: TextStyle(
+                                fontFamily: 'Overpass',
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.w500,
                                 color: _primaryText.withOpacity(0.7),
@@ -763,7 +776,8 @@ class _AdminLayerState extends State<AdminLayer> {
                               child: Text(
                                 open.toString(),
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontFamily: 'Raleway', 
+                                style: TextStyle(
+                                  fontFamily: 'Raleway',
                                   fontSize: 26.sp,
                                   color: _primaryText,
                                   fontWeight: FontWeight.w500,
@@ -780,7 +794,8 @@ class _AdminLayerState extends State<AdminLayer> {
                           children: [
                             Text(
                               AppLocalizations.of(context)!.adminClosing,
-                              style: TextStyle(fontFamily: 'Overpass', 
+                              style: TextStyle(
+                                fontFamily: 'Overpass',
                                 fontSize: 12.sp,
                                 fontWeight: FontWeight.w500,
                                 color: _primaryText.withOpacity(0.7),
@@ -814,7 +829,8 @@ class _AdminLayerState extends State<AdminLayer> {
                               child: Text(
                                 close.toString(),
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontFamily: 'Raleway', 
+                                style: TextStyle(
+                                  fontFamily: 'Raleway',
                                   fontSize: 26.sp,
                                   color: _primaryText,
                                   fontWeight: FontWeight.w500,
@@ -854,7 +870,10 @@ class _AdminLayerState extends State<AdminLayer> {
                             content: TextField(
                               controller: controller,
                               keyboardType: TextInputType.number,
-                              style: TextStyle(fontFamily: 'Overpass', color: _primaryText),
+                              style: TextStyle(
+                                fontFamily: 'Overpass',
+                                color: _primaryText,
+                              ),
                               decoration: InputDecoration(
                                 hintText: AppLocalizations.of(
                                   context,
@@ -872,7 +891,8 @@ class _AdminLayerState extends State<AdminLayer> {
                                 onPressed: () => Navigator.pop(context),
                                 child: Text(
                                   AppLocalizations.of(context)!.commonCancel,
-                                  style: TextStyle(fontFamily: 'Overpass', 
+                                  style: TextStyle(
+                                    fontFamily: 'Overpass',
                                     color: _primaryText,
                                   ),
                                 ),
@@ -883,7 +903,8 @@ class _AdminLayerState extends State<AdminLayer> {
                                 },
                                 child: Text(
                                   AppLocalizations.of(context)!.commonSave,
-                                  style: TextStyle(fontFamily: 'Overpass', 
+                                  style: TextStyle(
+                                    fontFamily: 'Overpass',
                                     fontWeight: FontWeight.bold,
                                     color: _primaryText,
                                   ),
@@ -902,7 +923,8 @@ class _AdminLayerState extends State<AdminLayer> {
                     },
                     child: Text(
                       adsLabel,
-                      style: TextStyle(fontFamily: 'Raleway', 
+                      style: TextStyle(
+                        fontFamily: 'Raleway',
                         fontWeight: FontWeight.w600,
                         color: _primaryText,
                         fontSize: 16.sp,
@@ -947,7 +969,8 @@ class _AdminLayerState extends State<AdminLayer> {
                                   AppLocalizations.of(
                                     context,
                                   )!.adminDateAlreadyAddedMessage,
-                                  style: TextStyle(fontFamily: 'Overpass', 
+                                  style: TextStyle(
+                                    fontFamily: 'Overpass',
                                     fontWeight: FontWeight.w600,
                                     fontSize: 15.sp,
                                     color: _primaryText,
@@ -967,7 +990,8 @@ class _AdminLayerState extends State<AdminLayer> {
                     child: offDays.isEmpty
                         ? Text(
                             AppLocalizations.of(context)!.adminNoOffDaysAdded,
-                            style: TextStyle(fontFamily: 'Overpass', 
+                            style: TextStyle(
+                              fontFamily: 'Overpass',
                               fontWeight: FontWeight.w600,
                               color: _primaryText,
                               fontSize: 15.sp,
@@ -994,7 +1018,8 @@ class _AdminLayerState extends State<AdminLayer> {
                                         Expanded(
                                           child: Text(
                                             offDays[index],
-                                            style: TextStyle(fontFamily: 'Raleway', 
+                                            style: TextStyle(
+                                              fontFamily: 'Raleway',
                                               fontSize: 15.sp,
                                               color: _primaryText,
                                               fontWeight: FontWeight.bold,
@@ -1024,7 +1049,8 @@ class _AdminLayerState extends State<AdminLayer> {
                               ),
                               Text(
                                 AppLocalizations.of(context)!.adminTapToAddMore,
-                                style: TextStyle(fontFamily: 'Overpass', 
+                                style: TextStyle(
+                                  fontFamily: 'Overpass',
                                   fontWeight: FontWeight.w600,
                                   fontSize: 13.sp,
                                   color: _primaryText.withOpacity(0.7),
@@ -1043,7 +1069,8 @@ class _AdminLayerState extends State<AdminLayer> {
                     child: workingDays.isEmpty
                         ? Text(
                             AppLocalizations.of(context)!.adminNoWorkingDaysSet,
-                            style: TextStyle(fontFamily: 'Overpass', 
+                            style: TextStyle(
+                              fontFamily: 'Overpass',
                               fontWeight: FontWeight.w600,
                               color: _primaryText,
                               fontSize: 15.sp,
@@ -1075,8 +1102,9 @@ class _AdminLayerState extends State<AdminLayer> {
                                   borderRadius: BorderRadius.circular(10.r),
                                 ),
                                 child: Text(
-                                  dayNames[d],
-                                  style: TextStyle(fontFamily: 'Overpass', 
+                                  dayNames[d - 1],
+                                  style: TextStyle(
+                                    fontFamily: 'Overpass',
                                     fontWeight: FontWeight.w600,
                                     color: _primaryText,
                                     fontSize: 14.sp,
@@ -1111,7 +1139,8 @@ class _AdminLayerState extends State<AdminLayer> {
                                         context,
                                       )!.adminSelectService,
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(fontFamily: 'Overpass', 
+                                  style: TextStyle(
+                                    fontFamily: 'Overpass',
                                     fontSize: 15.sp,
                                     fontWeight: FontWeight.w600,
                                     color: _primaryText,
@@ -1148,7 +1177,8 @@ class _AdminLayerState extends State<AdminLayer> {
                             Expanded(
                               child: Text(
                                 snap.data ?? 'Tap to set location',
-                                style: TextStyle(fontFamily: 'Overpass', 
+                                style: TextStyle(
+                                  fontFamily: 'Overpass',
                                   fontSize: 15.sp,
                                   fontWeight: FontWeight.w600,
                                   color: _primaryText,
@@ -1225,7 +1255,8 @@ class _AdminLayerState extends State<AdminLayer> {
                   _fadeDivider(),
                   Text(
                     AppLocalizations.of(context)!.adminGalleryInstructions,
-                    style: TextStyle(fontFamily: 'Overpass', 
+                    style: TextStyle(
+                      fontFamily: 'Overpass',
                       fontSize: 12.sp,
                       color: _primaryText.withOpacity(0.7),
                     ),
@@ -1319,8 +1350,8 @@ class _LocationPickerPageState extends State<_LocationPickerPage> {
   Widget build(BuildContext context) {
     final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
     final dancingFont = isMacedonian
-        ? TextStyle(fontFamily: 'MarckScript', )
-        : TextStyle(fontFamily: 'DancingScript', );
+        ? TextStyle(fontFamily: 'MarckScript')
+        : TextStyle(fontFamily: 'DancingScript');
     return Scaffold(
       appBar: AppBar(
         backgroundColor: _dialogBg,
@@ -1385,7 +1416,8 @@ class _LocationPickerPageState extends State<_LocationPickerPage> {
                     onPressed: () => Navigator.pop(context),
                     child: Text(
                       AppLocalizations.of(context)!.commonCancel,
-                      style: TextStyle(fontFamily: 'Overpass', 
+                      style: TextStyle(
+                        fontFamily: 'Overpass',
                         fontWeight: FontWeight.bold,
                         color: _primaryText,
                       ),
@@ -1405,7 +1437,8 @@ class _LocationPickerPageState extends State<_LocationPickerPage> {
                     onPressed: () => Navigator.pop(context, _picked),
                     child: Text(
                       AppLocalizations.of(context)!.commonSave,
-                      style: TextStyle(fontFamily: 'Overpass', 
+                      style: TextStyle(
+                        fontFamily: 'Overpass',
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
                       ),

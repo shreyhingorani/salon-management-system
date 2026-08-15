@@ -5,9 +5,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:saloon_app/l10n/app_localizations.dart';
+import 'package:saloon_app/screens/log_screen.dart';
 import 'package:saloon_app/widgets/app_background.dart';
 import 'package:saloon_app/screens/penalty_utils.dart';
 import 'package:saloon_app/services/notify_service.dart';
+import 'dart:async';
 
 const Color _ctPrimaryText = Color.fromARGB(255, 119, 83, 92);
 const Color _ctCardBorder = Color.fromARGB(255, 240, 196, 202);
@@ -23,6 +25,7 @@ class CartScreen extends StatefulWidget {
 class _CartScreenState extends State<CartScreen> {
   TimeOfDay? selectedTime;
   DateTime? selectedDate;
+
   Future<bool?> _showCancellationPenaltyDialog({
     required bool willBeSuspended,
   }) {
@@ -45,14 +48,16 @@ class _CartScreenState extends State<CartScreen> {
         ),
         title: Text(
           AppLocalizations.of(context)!.cartCancelAppointmentTitle,
-          style: TextStyle(fontFamily: 'Overpass', 
+          style: TextStyle(
+            fontFamily: 'Overpass',
             color: const Color.fromARGB(255, 119, 83, 92),
             fontWeight: FontWeight.bold,
           ),
         ),
         content: Text(
           message,
-          style: TextStyle(fontFamily: 'Overpass', 
+          style: TextStyle(
+            fontFamily: 'Overpass',
             color: const Color.fromARGB(255, 119, 83, 92),
           ),
         ),
@@ -62,7 +67,8 @@ class _CartScreenState extends State<CartScreen> {
             onPressed: () => Navigator.pop(context, false),
             child: Text(
               AppLocalizations.of(context)!.cartKeepBooking,
-              style: TextStyle(fontFamily: 'Overpass', 
+              style: TextStyle(
+                fontFamily: 'Overpass',
                 color: const Color.fromARGB(255, 119, 83, 92),
                 fontWeight: FontWeight.bold,
               ),
@@ -72,7 +78,8 @@ class _CartScreenState extends State<CartScreen> {
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               AppLocalizations.of(context)!.cartConfirmCancellation,
-              style: TextStyle(fontFamily: 'Overpass', 
+              style: TextStyle(
+                fontFamily: 'Overpass',
                 color: const Color.fromARGB(255, 119, 83, 92),
                 fontWeight: FontWeight.bold,
               ),
@@ -171,14 +178,20 @@ class _CartScreenState extends State<CartScreen> {
       return times;
     }
 
-    final uid = FirebaseAuth.instance.currentUser!.uid;
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      return _buildGuestCart(context);
+    }
+
+    final uid = user.uid;
     final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
     final dancingFont = isMacedonian
-        ? TextStyle(fontFamily: 'MarckScript', )
-        : TextStyle(fontFamily: 'DancingScript', );
+        ? TextStyle(fontFamily: 'MarckScript')
+        : TextStyle(fontFamily: 'DancingScript');
     final rockFont = isMacedonian
         ? TextStyle(fontFamily: 'Comfortaa', fontWeight: FontWeight.bold)
-        : TextStyle(fontFamily: 'RocknRollOne', );
+        : TextStyle(fontFamily: 'RocknRollOne');
     return Scaffold(
       backgroundColor: const Color(0xFFFAE7F8),
       appBar: AppBar(
@@ -186,8 +199,8 @@ class _CartScreenState extends State<CartScreen> {
           children: [
             Container(
               decoration: BoxDecoration(
-                border: Border(bottom: BorderSide()),
-                gradient: LinearGradient(
+                border: const Border(bottom: BorderSide()),
+                gradient: const LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [Color(0xFFF7E6EE), Color(0xFFEFD6E0)],
@@ -195,7 +208,7 @@ class _CartScreenState extends State<CartScreen> {
               ),
             ),
             Container(
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 border: Border(
                   bottom: BorderSide(color: Color(0xFFF0C4CA), width: 1.0),
                 ),
@@ -213,13 +226,14 @@ class _CartScreenState extends State<CartScreen> {
             ),
           ],
         ),
-        iconTheme: IconThemeData(color: Color.fromARGB(255, 119, 83, 92)),
+        iconTheme: const IconThemeData(color: Color(0xFF77535C)),
         title: Text(
           AppLocalizations.of(context)!.cartTitle,
-          style: dancingFont.copyWith(
+          style: TextStyle(
+            fontFamily: 'DancingScript',
             fontSize: 35.sp,
-            fontWeight: isMacedonian ? FontWeight.w500 : FontWeight.bold,
-            color: Color.fromARGB(255, 119, 83, 92),
+            fontWeight: FontWeight.bold,
+            color: const Color(0xFF77535C),
           ),
         ),
         backgroundColor: const Color(0xFFFAE7F8),
@@ -229,17 +243,36 @@ class _CartScreenState extends State<CartScreen> {
           stream: FirebaseFirestore.instance
               .collection('appointments')
               .where('userId', isEqualTo: uid)
-              .where('status', whereIn: ['pending', 'approved', 'rescheduling'])
-              .limit(1)
               .snapshots(),
           builder: (context, bookingSnap) {
             if (bookingSnap.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
             }
-            final bool hasActiveBooking =
-                bookingSnap.hasData && bookingSnap.data!.docs.isNotEmpty;
+
+            if (bookingSnap.hasError) {
+              debugPrint('Cart appointment query error: ${bookingSnap.error}');
+
+              return Center(
+                child: Text(
+                  'Could not load your appointment.',
+                  style: GoogleFonts.overpass(color: _ctPrimaryText),
+                ),
+              );
+            }
+
+            final activeDocs = bookingSnap.data!.docs.where((doc) {
+              final booking = doc.data() as Map<String, dynamic>;
+              final status = booking['status'];
+
+              return status == 'pending' ||
+                  status == 'approved' ||
+                  status == 'rescheduling';
+            }).toList();
+
+            final bool hasActiveBooking = activeDocs.isNotEmpty;
+
             final DocumentSnapshot? bookingDoc = hasActiveBooking
-                ? bookingSnap.data!.docs.first
+                ? activeDocs.first
                 : null;
             bool needsReschedule = false;
             String? rescheduleMessage;
@@ -298,17 +331,28 @@ class _CartScreenState extends State<CartScreen> {
                 }
 
                 final data = userSnapshot.data!.data() as Map<String, dynamic>;
+
+                final Timestamp? lastRequestTs =
+                    data['lastAppointmentRequestAt'] as Timestamp?;
+
+                final DateTime? cooldownUntil = lastRequestTs == null
+                    ? null
+                    : lastRequestTs.toDate().add(const Duration(minutes: 2));
+
+                final Duration cooldownRemaining = cooldownUntil == null
+                    ? Duration.zero
+                    : cooldownUntil.difference(DateTime.now());
+
                 final Map<String, dynamic> cartMap =
                     (data['cartMap'] as Map<String, dynamic>? ?? {});
 
                 final cart = cartMap.values.toList();
 
                 if (cart.isEmpty) {
-                  return Padding(
-                    padding: EdgeInsetsGeometry.only(left: 70.w),
+                  return Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
-
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           'ㄟ(≧◇≦)ㄏ',
@@ -317,9 +361,12 @@ class _CartScreenState extends State<CartScreen> {
                             fontSize: 40.sp,
                           ),
                         ),
+                        SizedBox(height: 8.h),
                         Text(
                           AppLocalizations.of(context)!.cartEmptyPlaceholder,
-                          style: TextStyle(fontFamily: 'Overpass', 
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'Overpass',
                             color: Color.fromARGB(255, 119, 83, 92),
                             fontSize: 30.sp,
                           ),
@@ -412,7 +459,8 @@ class _CartScreenState extends State<CartScreen> {
                                     AppLocalizations.of(
                                       context,
                                     )!.cartMessageFromSalon,
-                                    style: TextStyle(fontFamily: 'Raleway', 
+                                    style: TextStyle(
+                                      fontFamily: 'Raleway',
                                       fontSize: 15.sp,
                                       color: const Color.fromARGB(
                                         255,
@@ -428,7 +476,8 @@ class _CartScreenState extends State<CartScreen> {
                                         AppLocalizations.of(
                                           context,
                                         )!.cartSalonRequestedNewTime,
-                                    style: TextStyle(fontFamily: 'Raleway', 
+                                    style: TextStyle(
+                                      fontFamily: 'Raleway',
                                       fontSize: 15.sp,
                                       color: const Color.fromARGB(
                                         255,
@@ -446,7 +495,8 @@ class _CartScreenState extends State<CartScreen> {
                                     AppLocalizations.of(
                                       context,
                                     )!.cartChooseNewDateTime,
-                                    style: TextStyle(fontFamily: 'Raleway', 
+                                    style: TextStyle(
+                                      fontFamily: 'Raleway',
                                       fontSize: 13.sp,
                                       fontWeight: FontWeight.w500,
                                       color: const Color.fromARGB(
@@ -495,7 +545,8 @@ class _CartScreenState extends State<CartScreen> {
                                       AppLocalizations.of(
                                         context,
                                       )!.cartAppointmentApproved,
-                                      style: TextStyle(fontFamily: 'RocknRollOne', 
+                                      style: TextStyle(
+                                        fontFamily: 'RocknRollOne',
                                         fontSize: 15.sp,
                                         color: const Color(0xFF4C7A5A),
                                       ),
@@ -585,7 +636,8 @@ class _CartScreenState extends State<CartScreen> {
                                     child: ListTile(
                                       title: Text(
                                         name,
-                                        style: TextStyle(fontFamily: 'Raleway', 
+                                        style: TextStyle(
+                                          fontFamily: 'Raleway',
                                           fontSize: 20.sp,
                                           color: Color.fromARGB(
                                             255,
@@ -605,7 +657,8 @@ class _CartScreenState extends State<CartScreen> {
                                                       .length
                                           ? Text(
                                               '$price',
-                                              style: TextStyle(fontFamily: 'Raleway', 
+                                              style: TextStyle(
+                                                fontFamily: 'Raleway',
                                                 fontSize: 18.sp,
                                                 color: Color.fromARGB(
                                                   245,
@@ -620,7 +673,8 @@ class _CartScreenState extends State<CartScreen> {
                                               children: [
                                                 Text(
                                                   '${itemData['options'][optionIndex]['key']}',
-                                                  style: TextStyle(fontFamily: 'Raleway', 
+                                                  style: TextStyle(
+                                                    fontFamily: 'Raleway',
                                                     fontSize: 18.sp,
                                                     color: Color.fromARGB(
                                                       245,
@@ -651,7 +705,8 @@ class _CartScreenState extends State<CartScreen> {
                                                 Text(
                                                   itemData['options'][optionIndex]['price']
                                                       .toString(),
-                                                  style: TextStyle(fontFamily: 'Raleway', 
+                                                  style: TextStyle(
+                                                    fontFamily: 'Raleway',
                                                     fontSize: 18.sp,
                                                     color: Color.fromARGB(
                                                       245,
@@ -837,17 +892,16 @@ class _CartScreenState extends State<CartScreen> {
                                                 ),
                                                 child: Text(
                                                   total.toStringAsFixed(2),
-                                                  style:
-                                                      TextStyle(fontFamily: 'RocknRollOne', 
-                                                        fontSize: 15.sp,
-                                                        color:
-                                                            const Color.fromARGB(
-                                                              245,
-                                                              178,
-                                                              131,
-                                                              155,
-                                                            ),
-                                                      ),
+                                                  style: TextStyle(
+                                                    fontFamily: 'RocknRollOne',
+                                                    fontSize: 15.sp,
+                                                    color: const Color.fromARGB(
+                                                      245,
+                                                      178,
+                                                      131,
+                                                      155,
+                                                    ),
+                                                  ),
                                                 ),
                                               ),
                                             ],
@@ -1068,7 +1122,8 @@ class _CartScreenState extends State<CartScreen> {
                                                                                       ),
                                                                                       title: Text(
                                                                                         '${date.day}/${date.month}/${date.year}',
-                                                                                        style: TextStyle(fontFamily: 'Raleway', 
+                                                                                        style: TextStyle(
+                                                                                          fontFamily: 'Raleway',
                                                                                           fontSize: 18.sp,
                                                                                           fontWeight: FontWeight.w600,
                                                                                           color: const Color.fromARGB(
@@ -1110,7 +1165,9 @@ class _CartScreenState extends State<CartScreen> {
                                             child: selectedDate != null
                                                 ? Text(
                                                     '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}',
-                                                    style: TextStyle(fontFamily: 'RocknRollOne', 
+                                                    style: TextStyle(
+                                                      fontFamily:
+                                                          'RocknRollOne',
                                                       fontSize: 15.sp,
                                                       color:
                                                           const Color.fromARGB(
@@ -1245,12 +1302,54 @@ class _CartScreenState extends State<CartScreen> {
                                                             BoxConstraints(
                                                               maxHeight: 0.6.sh,
                                                             ),
+                                                        // NEW
                                                         builder: (_) {
-                                                          final times =
+                                                          final now =
+                                                              DateTime.now();
+                                                          final bool
+                                                          pickingForToday =
+                                                              selectedDate !=
+                                                                  null &&
+                                                              selectedDate!
+                                                                      .year ==
+                                                                  now.year &&
+                                                              selectedDate!
+                                                                      .month ==
+                                                                  now.month &&
+                                                              selectedDate!
+                                                                      .day ==
+                                                                  now.day;
+
+                                                          final allTimes =
                                                               generateTimes(
                                                                 initialTime,
                                                                 finalTime,
                                                               );
+                                                          final futureTimes =
+                                                              pickingForToday
+                                                              ? allTimes.where((
+                                                                  t,
+                                                                ) {
+                                                                  final slot =
+                                                                      DateTime(
+                                                                        now.year,
+                                                                        now.month,
+                                                                        now.day,
+                                                                        t.hour,
+                                                                        t.minute,
+                                                                      );
+                                                                  return slot
+                                                                      .isAfter(
+                                                                        now,
+                                                                      );
+                                                                }).toList()
+                                                              : allTimes;
+                                                          final times =
+                                                              futureTimes
+                                                                  .isNotEmpty
+                                                              ? futureTimes
+                                                              : allTimes;
+
                                                           int selectedIndex = 0;
 
                                                           return ClipRRect(
@@ -1360,7 +1459,8 @@ class _CartScreenState extends State<CartScreen> {
                                                                                             time.format(
                                                                                               context,
                                                                                             ),
-                                                                                            style: TextStyle(fontFamily: 'RocknRollOne', 
+                                                                                            style: TextStyle(
+                                                                                              fontFamily: 'RocknRollOne',
                                                                                               fontSize: 18.sp,
                                                                                               color: isSelected
                                                                                                   ? Colors.white
@@ -1431,7 +1531,9 @@ class _CartScreenState extends State<CartScreen> {
                                                       )!.cartSelectTime,
 
                                                 style: selectedTime != null
-                                                    ? TextStyle(fontFamily: 'RocknRollOne', 
+                                                    ? TextStyle(
+                                                        fontFamily:
+                                                            'RocknRollOne',
                                                         fontSize: 15.sp,
                                                         color:
                                                             const Color.fromARGB(
@@ -1501,7 +1603,8 @@ class _CartScreenState extends State<CartScreen> {
                                             AppLocalizations.of(
                                               context,
                                             )!.cartSelectBothDateTime,
-                                            style: TextStyle(fontFamily: 'Overpass', 
+                                            style: TextStyle(
+                                              fontFamily: 'Overpass',
                                               color: Color.fromARGB(
                                                 255,
                                                 119,
@@ -1515,6 +1618,7 @@ class _CartScreenState extends State<CartScreen> {
                                       );
                                       return;
                                     }
+                                    // NEW
                                     final appointmentDateTime = DateTime(
                                       selectedDate!.year,
                                       selectedDate!.month,
@@ -1522,6 +1626,36 @@ class _CartScreenState extends State<CartScreen> {
                                       selectedTime!.hour,
                                       selectedTime!.minute,
                                     );
+                                    if (appointmentDateTime.isBefore(
+                                      DateTime.now(),
+                                    )) {
+                                      showDialog(
+                                        context: context,
+                                        builder: (_) => AlertDialog(
+                                          backgroundColor: Color(0xFFF3E0E8),
+                                          alignment: Alignment.center,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              20.sp,
+                                            ),
+                                          ),
+                                          title: Text(
+                                            'That time has already passed — please pick a later time.',
+                                            style: TextStyle(
+                                              fontFamily: 'Overpass',
+                                              color: Color.fromARGB(
+                                                255,
+                                                119,
+                                                83,
+                                                92,
+                                              ),
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                      return;
+                                    }
                                     await bookingDoc!.reference.update({
                                       'appointmentAt': Timestamp.fromDate(
                                         appointmentDateTime,
@@ -1529,7 +1663,7 @@ class _CartScreenState extends State<CartScreen> {
                                       'status': 'pending',
                                       'rescheduleRequestMessage': null,
                                     });
-                                    notifyBackend(
+                                    await notifyBackend(
                                       appointmentId: bookingDoc!.id,
                                       action: 'created',
                                     );
@@ -1547,7 +1681,8 @@ class _CartScreenState extends State<CartScreen> {
                                           AppLocalizations.of(
                                             context,
                                           )!.cartNewTimeSentForApproval,
-                                          style: TextStyle(fontFamily: 'Overpass', 
+                                          style: TextStyle(
+                                            fontFamily: 'Overpass',
                                             color: Color.fromARGB(
                                               255,
                                               119,
@@ -1603,7 +1738,8 @@ class _CartScreenState extends State<CartScreen> {
                                               AppLocalizations.of(
                                                 context,
                                               )!.cartAppointmentCancelledSuccess,
-                                              style: TextStyle(fontFamily: 'Overpass', 
+                                              style: TextStyle(
+                                                fontFamily: 'Overpass',
                                                 color: Color.fromARGB(
                                                   255,
                                                   119,
@@ -1619,8 +1755,52 @@ class _CartScreenState extends State<CartScreen> {
                                       }
                                       return;
                                     }
+                                    if (currentStatus == 'rescheduling') {
+                                      await bookingDoc!.reference.update({
+                                        'status': 'cancelled',
+                                        'cancelledAt':
+                                            FieldValue.serverTimestamp(),
+                                      });
+                                      ;
+
+                                      if (mounted) {
+                                        showDialog(
+                                          context: context,
+                                          builder: (_) => AlertDialog(
+                                            backgroundColor: const Color(
+                                              0xFFF3E0E8,
+                                            ),
+                                            alignment: Alignment.center,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(20.sp),
+                                            ),
+                                            title: Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.cartAppointmentCancelledSuccess,
+                                              style: TextStyle(
+                                                fontFamily: 'Overpass',
+                                                color: const Color.fromARGB(
+                                                  255,
+                                                  119,
+                                                  83,
+                                                  92,
+                                                ),
+                                                fontSize: 20.sp,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      }
+
+                                      return;
+                                    }
+
                                     final Timestamp originalAppointmentAt =
                                         booking['appointmentAt'];
+
                                     final int penaltyPoints =
                                         calculateCancellationPenalty(
                                           originalAppointmentAt.toDate(),
@@ -1676,7 +1856,8 @@ class _CartScreenState extends State<CartScreen> {
                                             AppLocalizations.of(
                                               context,
                                             )!.cartAppointmentCancelledSuccess,
-                                            style: TextStyle(fontFamily: 'Overpass', 
+                                            style: TextStyle(
+                                              fontFamily: 'Overpass',
                                               color: Color.fromARGB(
                                                 255,
                                                 119,
@@ -1722,6 +1903,75 @@ class _CartScreenState extends State<CartScreen> {
                                     ),
                                   ),
                                   onPressed: () async {
+                                    if (!hasActiveBooking &&
+                                        cooldownUntil != null &&
+                                        cooldownUntil.isAfter(DateTime.now())) {
+                                      showDialog(
+                                        context: context,
+                                        builder: (_) => AlertDialog(
+                                          backgroundColor: const Color(
+                                            0xFFF3E0E8,
+                                          ),
+                                          alignment: Alignment.center,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              20.sp,
+                                            ),
+                                          ),
+                                          title: Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            )!.cartRequestCooldownTitle,
+                                            style: TextStyle(
+                                              fontFamily: 'Overpass',
+                                              color: _ctPrimaryText,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          content: Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            )!.cartRequestCooldownMessage(() {
+                                              final totalSeconds =
+                                                  cooldownRemaining.inSeconds
+                                                      .clamp(0, 5999);
+                                              final minutes =
+                                                  totalSeconds ~/ 60;
+                                              final seconds = totalSeconds % 60;
+
+                                              if (minutes > 0) {
+                                                return '$minutes:${seconds.toString().padLeft(2, '0')}';
+                                              }
+
+                                              return '${seconds}s';
+                                            }()),
+                                            style: TextStyle(
+                                              fontFamily: 'Overpass',
+                                              color: _ctPrimaryText,
+                                            ),
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(context),
+                                              child: Text(
+                                                AppLocalizations.of(
+                                                  context,
+                                                )!.commonOk,
+                                                style: TextStyle(
+                                                  fontFamily: 'Overpass',
+                                                  color: _ctPrimaryText,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+
+                                      return;
+                                    }
+
                                     if (!hasActiveBooking) {
                                       final Timestamp? blockedUntilTs =
                                           data['blockedUntil'];
@@ -1747,7 +1997,8 @@ class _CartScreenState extends State<CartScreen> {
                                               AppLocalizations.of(
                                                 context,
                                               )!.cartBookingTemporarilyUnavailableTitle,
-                                              style: TextStyle(fontFamily: 'Overpass', 
+                                              style: TextStyle(
+                                                fontFamily: 'Overpass',
                                                 color: Color.fromARGB(
                                                   255,
                                                   119,
@@ -1761,7 +2012,8 @@ class _CartScreenState extends State<CartScreen> {
                                               AppLocalizations.of(
                                                 context,
                                               )!.cartBookAgainOn(formattedDate),
-                                              style: TextStyle(fontFamily: 'Overpass', 
+                                              style: TextStyle(
+                                                fontFamily: 'Overpass',
                                                 color: Color.fromARGB(
                                                   255,
                                                   119,
@@ -1789,7 +2041,8 @@ class _CartScreenState extends State<CartScreen> {
                                               AppLocalizations.of(
                                                 context,
                                               )!.cartSelectBothDateTime,
-                                              style: TextStyle(fontFamily: 'Overpass', 
+                                              style: TextStyle(
+                                                fontFamily: 'Overpass',
                                                 color: Color.fromARGB(
                                                   255,
                                                   119,
@@ -1803,6 +2056,7 @@ class _CartScreenState extends State<CartScreen> {
                                         );
                                         return;
                                       }
+                                      // NEW
                                       final appointmentDateTime = DateTime(
                                         selectedDate!.year,
                                         selectedDate!.month,
@@ -1810,6 +2064,35 @@ class _CartScreenState extends State<CartScreen> {
                                         selectedTime!.hour,
                                         selectedTime!.minute,
                                       );
+                                      if (appointmentDateTime.isBefore(
+                                        DateTime.now(),
+                                      )) {
+                                        showDialog(
+                                          context: context,
+                                          builder: (_) => AlertDialog(
+                                            backgroundColor: Color(0xFFF3E0E8),
+                                            alignment: Alignment.center,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(20.sp),
+                                            ),
+                                            title: Text(
+                                              'That time has already passed — please pick a later time.',
+                                              style: TextStyle(
+                                                fontFamily: 'Overpass',
+                                                color: Color.fromARGB(
+                                                  255,
+                                                  119,
+                                                  83,
+                                                  92,
+                                                ),
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                        return;
+                                      }
                                       final userDoc = await FirebaseFirestore
                                           .instance
                                           .collection('users')
@@ -1818,29 +2101,45 @@ class _CartScreenState extends State<CartScreen> {
 
                                       final customerName = userDoc['name'];
 
-                                      final newApptRef = await FirebaseFirestore
+                                      final newApptRef = FirebaseFirestore
                                           .instance
                                           .collection('appointments')
-                                          .add({
-                                            "userId": uid,
-                                            "customerName": customerName,
-                                            "cartSnapshot": cartMap,
-                                            "status": "pending",
-                                            "date": selectedDate,
-                                            "appointmentAt": Timestamp.fromDate(
-                                              appointmentDateTime,
-                                            ),
+                                          .doc();
 
-                                            "rescheduleRequestMessage": null,
+                                      final batch = FirebaseFirestore.instance
+                                          .batch();
 
-                                            "createdAt":
-                                                FieldValue.serverTimestamp(),
-                                            "approvedAt": null,
-                                            "cancelledAt": null,
-                                            "rejectedAt": null,
-                                            "cancelledFromStatus": null,
-                                          });
-                                      notifyBackend(
+                                      batch.set(newApptRef, {
+                                        "userId": uid,
+                                        "customerName": customerName,
+                                        "cartSnapshot": cartMap,
+                                        "status": "pending",
+                                        "date": selectedDate,
+                                        "appointmentAt": Timestamp.fromDate(
+                                          appointmentDateTime,
+                                        ),
+                                        "rescheduleRequestMessage": null,
+                                        "createdAt":
+                                            FieldValue.serverTimestamp(),
+                                        "approvedAt": null,
+                                        "cancelledAt": null,
+                                        "rejectedAt": null,
+                                        "cancelledFromStatus": null,
+                                      });
+
+                                      batch.update(
+                                        FirebaseFirestore.instance
+                                            .collection('users')
+                                            .doc(uid),
+                                        {
+                                          "lastAppointmentRequestAt":
+                                              FieldValue.serverTimestamp(),
+                                        },
+                                      );
+
+                                      await batch.commit();
+
+                                      await notifyBackend(
                                         appointmentId: newApptRef.id,
                                         action: 'created',
                                       );
@@ -1878,7 +2177,8 @@ class _CartScreenState extends State<CartScreen> {
                                                 AppLocalizations.of(
                                                   context,
                                                 )!.cartAppointmentCancelledSuccess,
-                                                style: TextStyle(fontFamily: 'Overpass', 
+                                                style: TextStyle(
+                                                  fontFamily: 'Overpass',
                                                   fontSize: 20.sp,
                                                   color: Color.fromARGB(
                                                     255,
@@ -1939,7 +2239,7 @@ class _CartScreenState extends State<CartScreen> {
                                             FieldValue.serverTimestamp(),
                                         'cancelledFromStatus': 'approved',
                                       });
-                                      notifyBackend(
+                                      await notifyBackend(
                                         appointmentId: approvedDoc.id,
                                         action: 'cancelled',
                                       );
@@ -1972,7 +2272,8 @@ class _CartScreenState extends State<CartScreen> {
                                               AppLocalizations.of(
                                                 context,
                                               )!.cartAppointmentCancelledSuccess,
-                                              style: TextStyle(fontFamily: 'Overpass', 
+                                              style: TextStyle(
+                                                fontFamily: 'Overpass',
                                                 color: Color.fromARGB(
                                                   255,
                                                   119,
@@ -1988,16 +2289,44 @@ class _CartScreenState extends State<CartScreen> {
                                       }
                                     }
                                   },
-                                  child: Text(
-                                    appointmentActionLabel,
-                                    style: rockFont.copyWith(
-                                      fontWeight: isMacedonian
-                                          ? FontWeight.bold
-                                          : FontWeight.normal,
-                                      fontSize: 18.sp,
-                                      color: Color.fromARGB(255, 119, 83, 92),
-                                    ),
-                                  ),
+                                  child:
+                                      (!hasActiveBooking &&
+                                          cooldownUntil != null &&
+                                          cooldownUntil.isAfter(DateTime.now()))
+                                      ? _CooldownLabel(
+                                          cooldownUntil: cooldownUntil,
+                                          labelBuilder: (time) =>
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.cartRequestTryAgainIn(time),
+                                          style: rockFont.copyWith(
+                                            fontWeight: isMacedonian
+                                                ? FontWeight.bold
+                                                : FontWeight.normal,
+                                            fontSize: 18.sp,
+                                            color: const Color.fromARGB(
+                                              255,
+                                              119,
+                                              83,
+                                              92,
+                                            ),
+                                          ),
+                                        )
+                                      : Text(
+                                          appointmentActionLabel,
+                                          style: rockFont.copyWith(
+                                            fontWeight: isMacedonian
+                                                ? FontWeight.bold
+                                                : FontWeight.normal,
+                                            fontSize: 18.sp,
+                                            color: const Color.fromARGB(
+                                              255,
+                                              119,
+                                              83,
+                                              92,
+                                            ),
+                                          ),
+                                        ),
                                 ),
                               ],
                             ),
@@ -2013,5 +2342,206 @@ class _CartScreenState extends State<CartScreen> {
         ),
       ),
     );
+  }
+
+  Widget _buildGuestCart(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAE7F8),
+      appBar: AppBar(
+        flexibleSpace: Stack(
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                border: const Border(bottom: BorderSide()),
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFF7E6EE), Color(0xFFEFD6E0)],
+                ),
+              ),
+            ),
+            Container(
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: Color(0xFFF0C4CA), width: 1.0),
+                ),
+                image: DecorationImage(
+                  fit: BoxFit.cover,
+                  opacity: 0.17,
+                  image: AssetImage('assets/floral.png'),
+                  repeat: ImageRepeat.repeat,
+                  colorFilter: ColorFilter.mode(
+                    Color.fromARGB(255, 178, 131, 155),
+                    BlendMode.srcATop,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        iconTheme: const IconThemeData(color: Color(0xFF77535C)),
+        title: Text(
+          AppLocalizations.of(context)!.cartTitle,
+          style: TextStyle(
+            fontFamily: 'DancingScript',
+            fontSize: 35.sp,
+            fontWeight: FontWeight.bold,
+            color: const Color(0xFF77535C),
+          ),
+        ),
+        backgroundColor: const Color(0xFFFAE7F8),
+      ),
+      body: AppBackground(
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 28.w),
+            child: Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(22.sp),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF3E0E8),
+                borderRadius: BorderRadius.circular(20.r),
+                border: Border.all(color: const Color(0xFFF0C4CA)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.lock_outline_rounded,
+                    size: 44.sp,
+                    color: const Color(0xFF77535C),
+                  ),
+                  SizedBox(height: 14.h),
+                  Text(
+                    AppLocalizations.of(context)!.guestCartTitle,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'RocknRollOne',
+                      fontSize: 21.sp,
+                      color: const Color(0xFF77535C),
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  Text(
+                    AppLocalizations.of(context)!.guestCartMessage,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Raleway',
+                      fontSize: 14.sp,
+                      height: 1.4,
+                      color: const Color(0xFF77535C),
+                    ),
+                  ),
+                  SizedBox(height: 18.h),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => LogScreen(
+                            onAuthenticated: () {
+                              Navigator.of(context).pop();
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF77535C),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14.r),
+                      ),
+                    ),
+                    child: Text(
+                      AppLocalizations.of(context)!.guestBannerSignIn,
+                      style: const TextStyle(
+                        fontFamily: 'Raleway',
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CooldownLabel extends StatefulWidget {
+  final DateTime cooldownUntil;
+  final String Function(String time) labelBuilder;
+  final TextStyle style;
+
+  const _CooldownLabel({
+    required this.cooldownUntil,
+    required this.labelBuilder,
+    required this.style,
+  });
+
+  @override
+  State<_CooldownLabel> createState() => _CooldownLabelState();
+}
+
+class _CooldownLabelState extends State<_CooldownLabel> {
+  Timer? _timer;
+  late Duration _remaining;
+
+  @override
+  void initState() {
+    super.initState();
+    _remaining = widget.cooldownUntil.difference(DateTime.now());
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) {
+        return;
+      }
+
+      final remaining = widget.cooldownUntil.difference(DateTime.now());
+
+      if (remaining <= Duration.zero) {
+        _timer?.cancel();
+        setState(() {
+          _remaining = Duration.zero;
+        });
+        return;
+      }
+
+      setState(() {
+        _remaining = remaining;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  String _format(Duration duration) {
+    final totalSeconds = duration.inSeconds.clamp(0, 5999);
+    final minutes = totalSeconds ~/ 60;
+    final seconds = totalSeconds % 60;
+
+    if (minutes > 0) {
+      return '$minutes:${seconds.toString().padLeft(2, '0')}';
+    }
+
+    return '${seconds}s';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_remaining <= Duration.zero) {
+      return Text(
+        AppLocalizations.of(context)!.cartSendRequest,
+        style: widget.style,
+      );
+    }
+
+    return Text(widget.labelBuilder(_format(_remaining)), style: widget.style);
   }
 }

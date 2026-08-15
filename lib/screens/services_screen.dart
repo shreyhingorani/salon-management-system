@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:saloon_app/l10n/app_localizations.dart';
+import 'package:saloon_app/screens/log_screen.dart';
 import 'package:saloon_app/widgets/app_background.dart';
 
 class ServicesScreen extends StatefulWidget {
@@ -14,6 +15,68 @@ class ServicesScreen extends StatefulWidget {
 }
 
 class _ServicesScreenState extends State<ServicesScreen> {
+  void _showGuestSignInDialog(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: const Color(0xFFF3E0E8),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20.sp),
+        ),
+        title: Text(
+          AppLocalizations.of(context)!.guestSignInTitle,
+          style: const TextStyle(
+            fontFamily: 'Overpass',
+            color: Color(0xFF77535C),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Text(
+          AppLocalizations.of(context)!.guestSignInMessage,
+          style: const TextStyle(
+            fontFamily: 'Overpass',
+            color: Color(0xFF77535C),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => LogScreen(
+                    onAuthenticated: () {
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                ),
+              );
+            },
+            child: Text(
+              AppLocalizations.of(context)!.guestBannerSignIn,
+              style: const TextStyle(
+                fontFamily: 'Overpass',
+                color: Color(0xFF77535C),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              AppLocalizations.of(context)!.commonCancel,
+              style: const TextStyle(
+                fontFamily: 'Overpass',
+                color: Color(0xFF77535C),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -42,14 +105,16 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ),
         title: Text(
           AppLocalizations.of(context)!.servicesAlreadyActiveBookingTitle,
-          style: TextStyle(fontFamily: 'Overpass', 
+          style: TextStyle(
+            fontFamily: 'Overpass',
             color: const Color.fromARGB(255, 119, 83, 92),
             fontWeight: FontWeight.bold,
           ),
         ),
         content: Text(
           AppLocalizations.of(context)!.servicesAlreadyActiveBookingMessage,
-          style: TextStyle(fontFamily: 'Overpass', 
+          style: TextStyle(
+            fontFamily: 'Overpass',
             color: const Color.fromARGB(255, 119, 83, 92),
           ),
         ),
@@ -58,7 +123,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppLocalizations.of(context)!.commonOk,
-              style: TextStyle(fontFamily: 'Overpass', 
+              style: TextStyle(
+                fontFamily: 'Overpass',
                 fontWeight: FontWeight.bold,
                 color: const Color.fromARGB(255, 119, 83, 92),
               ),
@@ -71,9 +137,20 @@ class _ServicesScreenState extends State<ServicesScreen> {
 
   bool? _isAdmin;
   Future<void> loadAdminStatus() async {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      if (!mounted) return;
+
+      setState(() {
+        _isAdmin = false;
+      });
+
+      return;
+    }
     final doc = await FirebaseFirestore.instance
         .collection('users')
-        .doc(FirebaseAuth.instance.currentUser!.uid)
+        .doc(user.uid)
         .get();
 
     if (!mounted) return;
@@ -103,7 +180,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ),
         title: Text(
           title,
-          style: TextStyle(fontFamily: 'RocknRollOne', 
+          style: TextStyle(
+            fontFamily: 'RocknRollOne',
             letterSpacing: isMacedonian ? -5 : 0,
             wordSpacing: isMacedonian ? 5 : 0,
 
@@ -128,7 +206,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onPressed: () => Navigator.pop(context),
             child: Text(
               AppLocalizations.of(context)!.commonCancel,
-              style: TextStyle(fontFamily: 'Overpass', 
+              style: TextStyle(
+                fontFamily: 'Overpass',
                 color: const Color.fromARGB(255, 119, 83, 92),
               ),
             ),
@@ -137,7 +216,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onPressed: () => Navigator.pop(context, controller.text.trim()),
             child: Text(
               AppLocalizations.of(context)!.commonSave,
-              style: TextStyle(fontFamily: 'Overpass', 
+              style: TextStyle(
+                fontFamily: 'Overpass',
                 fontWeight: FontWeight.bold,
                 color: const Color.fromARGB(255, 119, 83, 92),
               ),
@@ -170,7 +250,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ),
         title: Text(
           AppLocalizations.of(context)!.servicesDeleteCategoryTitle,
-          style: TextStyle(fontFamily: 'RocknRollOne', 
+          style: TextStyle(
+            fontFamily: 'RocknRollOne',
             fontSize: 22.sp,
             color: const Color.fromARGB(255, 119, 83, 92),
           ),
@@ -179,7 +260,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
           AppLocalizations.of(
             context,
           )!.servicesDeleteCategoryMessage(categoryName),
-          style: TextStyle(fontFamily: 'Overpass', 
+          style: TextStyle(
+            fontFamily: 'Overpass',
             color: const Color.fromARGB(255, 119, 83, 92),
           ),
         ),
@@ -188,7 +270,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onPressed: () => Navigator.pop(context, false),
             child: Text(
               AppLocalizations.of(context)!.commonCancel,
-              style: TextStyle(fontFamily: 'Overpass', 
+              style: TextStyle(
+                fontFamily: 'Overpass',
                 color: const Color.fromARGB(255, 119, 83, 92),
               ),
             ),
@@ -197,7 +280,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               AppLocalizations.of(context)!.commonDelete,
-              style: TextStyle(fontFamily: 'Overpass', 
+              style: TextStyle(
+                fontFamily: 'Overpass',
                 fontWeight: FontWeight.bold,
                 color: const Color.fromARGB(255, 119, 83, 92),
               ),
@@ -250,7 +334,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 SizedBox(height: 16.h),
                 Text(
                   categoryName,
-                  style: TextStyle(fontFamily: 'RocknRollOne', 
+                  style: TextStyle(
+                    fontFamily: 'RocknRollOne',
                     fontSize: 24.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
@@ -258,7 +343,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 SizedBox(height: 10.h),
                 Text(
                   AppLocalizations.of(context)!.servicesCategoryActions,
-                  style: TextStyle(fontFamily: 'Overpass', 
+                  style: TextStyle(
+                    fontFamily: 'Overpass',
                     fontSize: 16.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
@@ -345,7 +431,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 SizedBox(height: 16.h),
                 Text(
                   itemData['name'],
-                  style: TextStyle(fontFamily: 'RocknRollOne', 
+                  style: TextStyle(
+                    fontFamily: 'RocknRollOne',
                     fontSize: 24.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
@@ -353,7 +440,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 SizedBox(height: 10.h),
                 Text(
                   AppLocalizations.of(context)!.servicesServiceActions,
-                  style: TextStyle(fontFamily: 'Overpass', 
+                  style: TextStyle(
+                    fontFamily: 'Overpass',
                     fontSize: 16.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
@@ -413,7 +501,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
               children: [
                 Text(
                   label,
-                  style: TextStyle(fontFamily: 'Overpass', 
+                  style: TextStyle(
+                    fontFamily: 'Overpass',
                     fontSize: 18.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                     fontWeight: FontWeight.w600,
@@ -472,7 +561,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 serviceItemRef == null
                     ? AppLocalizations.of(context)!.servicesAddService
                     : AppLocalizations.of(context)!.servicesEditService,
-                style: TextStyle(fontFamily: 'RocknRollOne', 
+                style: TextStyle(
+                  fontFamily: 'RocknRollOne',
                   fontSize: 22.sp,
                   color: const Color.fromARGB(255, 119, 83, 92),
                 ),
@@ -517,7 +607,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                       children: [
                         Text(
                           AppLocalizations.of(context)!.servicesOptions,
-                          style: TextStyle(fontFamily: 'RocknRollOne', 
+                          style: TextStyle(
+                            fontFamily: 'RocknRollOne',
                             fontSize: 18.sp,
                             color: const Color.fromARGB(255, 119, 83, 92),
                           ),
@@ -530,7 +621,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                           },
                           child: Text(
                             AppLocalizations.of(context)!.servicesAddOption,
-                            style: TextStyle(fontFamily: 'Overpass', 
+                            style: TextStyle(
+                              fontFamily: 'Overpass',
                               color: const Color.fromARGB(255, 119, 83, 92),
                             ),
                           ),
@@ -609,7 +701,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   onPressed: () => Navigator.pop(context),
                   child: Text(
                     AppLocalizations.of(context)!.commonCancel,
-                    style: TextStyle(fontFamily: 'Overpass', 
+                    style: TextStyle(
+                      fontFamily: 'Overpass',
                       color: const Color.fromARGB(255, 119, 83, 92),
                     ),
                   ),
@@ -661,7 +754,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                   },
                   child: Text(
                     AppLocalizations.of(context)!.commonSave,
-                    style: TextStyle(fontFamily: 'Overpass', 
+                    style: TextStyle(
+                      fontFamily: 'Overpass',
                       fontWeight: FontWeight.bold,
                       color: const Color.fromARGB(255, 119, 83, 92),
                     ),
@@ -689,14 +783,16 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ),
         title: Text(
           AppLocalizations.of(context)!.servicesDeleteService,
-          style: TextStyle(fontFamily: 'RocknRollOne', 
+          style: TextStyle(
+            fontFamily: 'RocknRollOne',
             fontSize: 22.sp,
             color: const Color.fromARGB(255, 119, 83, 92),
           ),
         ),
         content: Text(
           AppLocalizations.of(context)!.servicesDeleteServiceConfirm(itemName),
-          style: TextStyle(fontFamily: 'Overpass', 
+          style: TextStyle(
+            fontFamily: 'Overpass',
             color: const Color.fromARGB(255, 119, 83, 92),
           ),
         ),
@@ -705,7 +801,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onPressed: () => Navigator.pop(context, false),
             child: Text(
               AppLocalizations.of(context)!.commonCancel,
-              style: TextStyle(fontFamily: 'Overpass', 
+              style: TextStyle(
+                fontFamily: 'Overpass',
                 color: const Color.fromARGB(255, 119, 83, 92),
               ),
             ),
@@ -714,7 +811,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               AppLocalizations.of(context)!.servicesDeleteService,
-              style: TextStyle(fontFamily: 'Overpass', 
+              style: TextStyle(
+                fontFamily: 'Overpass',
                 fontWeight: FontWeight.bold,
                 color: const Color.fromARGB(255, 119, 83, 92),
               ),
@@ -733,9 +831,11 @@ class _ServicesScreenState extends State<ServicesScreen> {
   Widget build(BuildContext context) {
     final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
     final dancingFont = isMacedonian
-        ? TextStyle(fontFamily: 'MarckScript', )
-        : TextStyle(fontFamily: 'DancingScript', );
-    final uid = FirebaseAuth.instance.currentUser!.uid;
+        ? TextStyle(fontFamily: 'MarckScript')
+        : TextStyle(fontFamily: 'DancingScript');
+    final user = FirebaseAuth.instance.currentUser;
+    final String? uid = user?.uid;
+    final bool isGuest = user == null;
     final firestore = FirebaseFirestore.instance;
     if (_isAdmin == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -817,32 +917,38 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ],
       ),
       body: AppBackground(
-        child: StreamBuilder<DocumentSnapshot>(
-          stream: firestore.collection('users').doc(uid).snapshots(),
+        child: StreamBuilder<Map<String, dynamic>>(
+          stream: uid == null
+              ? Stream.value(<String, dynamic>{})
+              : firestore
+                    .collection('users')
+                    .doc(uid)
+                    .snapshots()
+                    .map(
+                      (doc) =>
+                          doc.data() as Map<String, dynamic>? ??
+                          <String, dynamic>{},
+                    ),
           builder: (context, userSnapshot) {
-            if (!userSnapshot.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
+            final userData = userSnapshot.data ?? <String, dynamic>{};
 
-            final userData = userSnapshot.data!.data() as Map<String, dynamic>;
             final Map<String, dynamic> cartMap =
                 (userData['cartMap'] as Map<String, dynamic>? ?? {});
 
-            return StreamBuilder<QuerySnapshot>(
-              stream: firestore
-                  .collection('appointments')
-                  .where('userId', isEqualTo: uid)
-                  .where(
-                    'status',
-                    whereIn: ['pending', 'approved', 'rescheduling'],
-                  )
-                  .snapshots(),
+            return StreamBuilder<List<QueryDocumentSnapshot>>(
+              stream: uid == null
+                  ? Stream.value(<QueryDocumentSnapshot>[])
+                  : firestore
+                        .collection('appointments')
+                        .where('userId', isEqualTo: uid)
+                        .where(
+                          'status',
+                          whereIn: ['pending', 'approved', 'rescheduling'],
+                        )
+                        .snapshots()
+                        .map((snapshot) => snapshot.docs),
               builder: (context, bookingSnapshot) {
-                if (!bookingSnapshot.hasData) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-
-                final hasBooking = bookingSnapshot.data!.docs.isNotEmpty;
+                final hasBooking = bookingSnapshot.data?.isNotEmpty ?? false;
 
                 return StreamBuilder<QuerySnapshot>(
                   stream: firestore.collection('services').snapshots(),
@@ -896,7 +1002,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                             ),
                                             child: Text(
                                               serviceName,
-                                              style: TextStyle(fontFamily: 'Overpass', 
+                                              style: TextStyle(
+                                                fontFamily: 'Overpass',
                                                 fontSize: 20.sp,
                                                 color: const Color.fromARGB(
                                                   255,
@@ -989,6 +1096,10 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                     itemDoc.reference,
                                                     itemData,
                                                   )
+                                                : isGuest
+                                                ? () => _showGuestSignInDialog(
+                                                    context,
+                                                  )
                                                 : hasBooking
                                                 ? () =>
                                                       showBookingExists(context)
@@ -1007,7 +1118,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                           AppLocalizations.of(
                                                             context,
                                                           )!.servicesAlreadyInCart,
-                                                          style: TextStyle(fontFamily: 'RocknRollOne', 
+                                                          style: TextStyle(
+                                                            fontFamily:
+                                                                'RocknRollOne',
                                                             color:
                                                                 const Color.fromARGB(
                                                                   255,
@@ -1051,7 +1164,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                             AppLocalizations.of(
                                                               context,
                                                             )!.servicesAddedToCart,
-                                                            style: TextStyle(fontFamily: 'RocknRollOne', 
+                                                            style: TextStyle(
+                                                              fontFamily:
+                                                                  'RocknRollOne',
                                                               color:
                                                                   const Color.fromARGB(
                                                                     255,
@@ -1102,7 +1217,9 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                                     children: [
                                                                       Text(
                                                                         itemData['name'],
-                                                                        style: TextStyle(fontFamily: 'RocknRollOne', 
+                                                                        style: TextStyle(
+                                                                          fontFamily:
+                                                                              'RocknRollOne',
                                                                           fontSize:
                                                                               24.sp,
                                                                           color: const Color.fromARGB(
@@ -1151,7 +1268,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                                                 child: ListTile(
                                                                                   title: Text(
                                                                                     itemData['options'][i]['key'],
-                                                                                    style: TextStyle(fontFamily: 'Raleway', 
+                                                                                    style: TextStyle(
+                                                                                      fontFamily: 'Raleway',
                                                                                       fontSize: 18.sp,
                                                                                       fontWeight: FontWeight.w500,
                                                                                       color: const Color.fromARGB(
@@ -1164,7 +1282,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                                                   ),
                                                                                   trailing: Text(
                                                                                     itemData['options'][i]['price'].toString(),
-                                                                                    style: TextStyle(fontFamily: 'Raleway', 
+                                                                                    style: TextStyle(
+                                                                                      fontFamily: 'Raleway',
                                                                                       fontSize: 18.sp,
                                                                                       fontWeight: FontWeight.w500,
                                                                                       color: const Color.fromARGB(
@@ -1175,7 +1294,11 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                                                       ),
                                                                                     ),
                                                                                   ),
-                                                                                  onTap: hasBooking
+                                                                                  onTap: isGuest
+                                                                                      ? () => _showGuestSignInDialog(
+                                                                                          context,
+                                                                                        )
+                                                                                      : hasBooking
                                                                                       ? null
                                                                                       : locked
                                                                                       ? null
@@ -1218,7 +1341,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                                                                     AppLocalizations.of(
                                                                                                       context,
                                                                                                     )!.servicesAddedToCart,
-                                                                                                    style: TextStyle(fontFamily: 'RocknRollOne', 
+                                                                                                    style: TextStyle(
+                                                                                                      fontFamily: 'RocknRollOne',
                                                                                                       color: const Color.fromARGB(
                                                                                                         255,
                                                                                                         119,
@@ -1250,7 +1374,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                             trailing: price != null
                                                 ? Text(
                                                     price.toString(),
-                                                    style: TextStyle(fontFamily: 'Raleway', 
+                                                    style: TextStyle(
+                                                      fontFamily: 'Raleway',
                                                       fontSize: 18.sp,
                                                       fontWeight:
                                                           FontWeight.w600,
@@ -1275,7 +1400,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
                                                   ),
                                             title: Text(
                                               itemData['name'],
-                                              style: TextStyle(fontFamily: 'Overpass', 
+                                              style: TextStyle(
+                                                fontFamily: 'Overpass',
                                                 fontSize: 18.sp,
                                                 color: const Color.fromARGB(
                                                   255,

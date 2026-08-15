@@ -6,11 +6,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:saloon_app/l10n/app_localizations.dart' show AppLocalizations;
+import 'package:saloon_app/screens/log_screen.dart';
+import 'package:saloon_app/services/onesignal_service.dart';
 
 import 'package:saloon_app/widgets/app_background.dart';
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({super.key});
+  final bool isGuest;
+
+  const MainScreen({super.key, this.isGuest = false});
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -20,9 +24,20 @@ class _MainScreenState extends State<MainScreen> {
   bool _isAdmin = false;
 
   Future<void> loadAdminStatus() async {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      if (!mounted) return;
+
+      setState(() {
+        _isAdmin = false;
+      });
+      return;
+    }
+
     final doc = await FirebaseFirestore.instance
         .collection('users')
-        .doc(FirebaseAuth.instance.currentUser!.uid)
+        .doc(user.uid)
         .get();
 
     if (!mounted) return;
@@ -78,7 +93,7 @@ class _MainScreenState extends State<MainScreen> {
     final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
     final rockFont = isMacedonian
         ? TextStyle(fontFamily: 'Comfortaa', fontWeight: FontWeight.bold)
-        : TextStyle(fontFamily: 'RocknRollOne', );
+        : TextStyle(fontFamily: 'RocknRollOne');
     final itemPath = entry['itemPath'] as String?;
     final optionIndex = entry['optionIndex'] as int?;
 
@@ -119,7 +134,66 @@ class _MainScreenState extends State<MainScreen> {
           child: ElevatedButton(
             onPressed: () async {
               final uid = FirebaseAuth.instance.currentUser?.uid;
+
               if (uid == null) {
+                showDialog<void>(
+                  context: context,
+                  builder: (_) => AlertDialog(
+                    backgroundColor: const Color(0xFFF3E0E8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20.sp),
+                    ),
+                    title: Text(
+                      AppLocalizations.of(context)!.guestSignInTitle,
+                      style: const TextStyle(
+                        fontFamily: 'Overpass',
+                        color: Color(0xFF77535C),
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    content: Text(
+                      AppLocalizations.of(context)!.guestSignInMessage,
+                      style: const TextStyle(
+                        fontFamily: 'Overpass',
+                        color: Color(0xFF77535C),
+                      ),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => LogScreen(
+                                onAuthenticated: () {
+                                  Navigator.of(context).pop();
+                                },
+                              ),
+                            ),
+                          );
+                        },
+                        child: Text(
+                          AppLocalizations.of(context)!.guestBannerSignIn,
+                          style: const TextStyle(
+                            fontFamily: 'Overpass',
+                            color: Color(0xFF77535C),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(
+                          AppLocalizations.of(context)!.commonCancel,
+                          style: const TextStyle(
+                            fontFamily: 'Overpass',
+                            color: Color(0xFF77535C),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
                 return;
               }
 
@@ -149,7 +223,8 @@ class _MainScreenState extends State<MainScreen> {
                       AppLocalizations.of(
                         context,
                       )!.mainAlreadyHaveAppointmentTitle,
-                      style: TextStyle(fontFamily: 'Overpass', 
+                      style: TextStyle(
+                        fontFamily: 'Overpass',
                         color: const Color.fromARGB(255, 119, 83, 92),
                         fontWeight: FontWeight.bold,
                       ),
@@ -158,7 +233,8 @@ class _MainScreenState extends State<MainScreen> {
                       AppLocalizations.of(
                         context,
                       )!.mainAlreadyHaveAppointmentMessage,
-                      style: TextStyle(fontFamily: 'Overpass', 
+                      style: TextStyle(
+                        fontFamily: 'Overpass',
                         color: const Color.fromARGB(255, 119, 83, 92),
                       ),
                     ),
@@ -167,7 +243,8 @@ class _MainScreenState extends State<MainScreen> {
                         onPressed: () => Navigator.pop(context),
                         child: Text(
                           AppLocalizations.of(context)!.commonOk,
-                          style: TextStyle(fontFamily: 'Overpass', 
+                          style: TextStyle(
+                            fontFamily: 'Overpass',
                             color: const Color.fromARGB(255, 119, 83, 92),
                             fontWeight: FontWeight.bold,
                           ),
@@ -289,15 +366,67 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
+  Widget _buildAccountBanner(BuildContext context) {
+    final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
+
+    final titleStyle = TextStyle(
+      fontFamily: 'RocknRollOne',
+      fontSize: isMacedonian ? 16.sp : 17.sp,
+      fontWeight: FontWeight.bold,
+      color: const Color(0xFF77535C),
+    );
+
+    final bodyStyle = TextStyle(
+      fontFamily: 'Raleway',
+      fontSize: 13.sp,
+      height: 1.4,
+      color: const Color(0xFF77535C).withOpacity(0.78),
+    );
+
+    if (widget.isGuest) {
+      return _AccountBannerCard(
+        icon: Icons.person_outline_rounded,
+        title: AppLocalizations.of(context)!.guestBannerTitle,
+        message: AppLocalizations.of(context)!.guestBannerMessage,
+        buttonText: AppLocalizations.of(context)!.guestBannerSignIn,
+        titleStyle: titleStyle,
+        bodyStyle: bodyStyle,
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => LogScreen(
+                onAuthenticated: () {
+                  Navigator.of(context).pop();
+                },
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    return _AccountBannerCard(
+      icon: Icons.notifications_active_outlined,
+      title: AppLocalizations.of(context)!.notificationBannerTitle,
+      message: AppLocalizations.of(context)!.notificationBannerMessage,
+      buttonText: AppLocalizations.of(context)!.notificationBannerButton,
+      titleStyle: titleStyle,
+      bodyStyle: bodyStyle,
+      onPressed: () async {
+        await OneSignalService().requestPermission();
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
     final dancingFont = isMacedonian
-        ? TextStyle(fontFamily: 'MarckScript', )
-        : TextStyle(fontFamily: 'DancingScript', );
+        ? TextStyle(fontFamily: 'MarckScript')
+        : TextStyle(fontFamily: 'DancingScript');
     final rockFont = isMacedonian
-        ? TextStyle(fontFamily: 'Comfortaa', )
-        : TextStyle(fontFamily: 'RocknRollOne', );
+        ? TextStyle(fontFamily: 'Comfortaa')
+        : TextStyle(fontFamily: 'RocknRollOne');
     return Scaffold(
       resizeToAvoidBottomInset: true,
       backgroundColor: Color(0xFFFAE7F8),
@@ -329,26 +458,40 @@ class _MainScreenState extends State<MainScreen> {
                       ),
                     ),
                   ),
-                  StreamBuilder(
-                    stream: FirebaseFirestore.instance
-                        .collection('users')
-                        .doc(FirebaseAuth.instance.currentUser!.uid)
-                        .snapshots(),
-                    builder: (context, snapshot) {
-                      final name = snapshot.data?.data()?['name'] ?? '';
-                      return Positioned(
-                        top: 120.h,
-                        left: 40.w,
-                        child: Text(
-                          name,
-                          style: dancingFont.copyWith(
-                            color: const Color.fromARGB(255, 119, 83, 92),
-                            fontSize: isMacedonian ? 30.sp : 35.sp,
+                  if (!widget.isGuest)
+                    StreamBuilder(
+                      stream: FirebaseFirestore.instance
+                          .collection('users')
+                          .doc(FirebaseAuth.instance.currentUser!.uid)
+                          .snapshots(),
+                      builder: (context, snapshot) {
+                        final name = snapshot.data?.data()?['name'] ?? '';
+
+                        return Positioned(
+                          top: 120.h,
+                          left: 40.w,
+                          child: Text(
+                            name,
+                            style: dancingFont.copyWith(
+                              color: const Color.fromARGB(255, 119, 83, 92),
+                              fontSize: isMacedonian ? 30.sp : 35.sp,
+                            ),
                           ),
+                        );
+                      },
+                    )
+                  else
+                    Positioned(
+                      top: 120.h,
+                      left: 40.w,
+                      child: Text(
+                        AppLocalizations.of(context)!.guestBannerTitle,
+                        style: dancingFont.copyWith(
+                          color: const Color.fromARGB(255, 119, 83, 92),
+                          fontSize: isMacedonian ? 22.sp : 25.sp,
                         ),
-                      );
-                    },
-                  ),
+                      ),
+                    ),
                 ],
               ),
               Divider(height: 1, color: const Color.fromARGB(255, 119, 83, 92)),
@@ -360,7 +503,8 @@ class _MainScreenState extends State<MainScreen> {
                 ),
                 title: Text(
                   AppLocalizations.of(context)!.mainOurServices,
-                  style: TextStyle(fontFamily: 'Overpass', 
+                  style: TextStyle(
+                    fontFamily: 'Overpass',
                     fontSize: 17.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
@@ -379,7 +523,8 @@ class _MainScreenState extends State<MainScreen> {
                 ),
                 title: Text(
                   AppLocalizations.of(context)!.mainFindUsHere,
-                  style: TextStyle(fontFamily: 'Overpass', 
+                  style: TextStyle(
+                    fontFamily: 'Overpass',
                     fontSize: 17.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
@@ -391,6 +536,7 @@ class _MainScreenState extends State<MainScreen> {
               ),
 
               Divider(color: const Color.fromARGB(255, 119, 83, 92)),
+              if(!widget.isGuest)
               ListTile(
                 leading: Icon(
                   Icons.logout,
@@ -399,7 +545,8 @@ class _MainScreenState extends State<MainScreen> {
                 ),
                 title: Text(
                   AppLocalizations.of(context)!.commonSignOut,
-                  style: TextStyle(fontFamily: 'Overpass', 
+                  style: TextStyle(
+                    fontFamily: 'Overpass',
                     fontSize: 20.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
@@ -414,510 +561,636 @@ class _MainScreenState extends State<MainScreen> {
         ),
       ),
       body: AppBackground(
-        child: Column(
-          children: [
-            Stack(
-              children: [
-                SizedBox(
-                  height: 0.48.sh,
-                  width: 1.sw,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Opacity(
-                        opacity: 0.8,
-                        child: Image.asset(
-                          'assets/front_img.jpeg',
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: 0.30.sh,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                const Color(0x00FAE7F8),
-                                const Color(0xCCF3E0E8),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      Positioned(
-                        top: 35.h,
-                        left: 15.w,
-                        child: Builder(
-                          builder: (ctx) => Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: const Color(0xFFFAE7F8).withOpacity(0.55),
-                            ),
-                            child: IconButton(
-                              onPressed: () => Scaffold.of(ctx).openDrawer(),
-                              icon: Icon(
-                                Icons.menu,
-                                size: 28.sp,
-                                color: const Color.fromARGB(255, 119, 83, 92),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                      Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            vertical: 20.h,
-                            horizontal: 30.w,
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'Mon Chérie',
-                                style: TextStyle(fontFamily: 'Merriweather', 
-                                  fontSize: 34.sp,
-
-                                  color: const Color.fromARGB(255, 119, 83, 92),
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Padding(
-                                padding: EdgeInsets.only(
-                                  bottom: 10.h,
-                                  top: 2.h,
-                                ),
-                                child: SizedBox(
-                                  width: 0.68.sw,
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Container(
-                                          height: 1.h,
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              begin: Alignment.centerRight,
-                                              end: Alignment.centerLeft,
-                                              colors: [
-                                                Color.fromARGB(
-                                                  245,
-                                                  178,
-                                                  131,
-                                                  155,
-                                                ),
-                                                Colors.transparent,
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      Container(
-                                        width: 7.w,
-                                        height: 7.w,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          color: Color.fromARGB(
-                                            255,
-                                            199,
-                                            145,
-                                            155,
-                                          ),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: Container(
-                                          height: 1.h,
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              begin: Alignment.centerLeft,
-                                              end: Alignment.centerRight,
-                                              colors: [
-                                                Color.fromARGB(
-                                                  245,
-                                                  178,
-                                                  131,
-                                                  155,
-                                                ),
-                                                Colors.transparent,
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Padding(
-                                padding: EdgeInsets.only(top: 6.h),
-                                child: StreamBuilder<DocumentSnapshot>(
-                                  stream: FirebaseFirestore.instance
-                                      .collection('admin')
-                                      .doc('settings')
-                                      .snapshots(),
-                                  builder: (context, adminSnap) {
-                                    final baseStyle = TextStyle(fontFamily: 'Overpass', 
-                                      shadows: [
-                                        Shadow(
-                                          color: Color(0xFFFAE7F8),
-                                          blurRadius: 80.r,
-                                          offset: Offset(35.w, 6.h),
-                                        ),
-                                        Shadow(
-                                          color: Color(0xFFFAE7F8),
-                                          blurRadius: 80.r,
-                                          offset: Offset(35.w, -6.h),
-                                        ),
-                                        Shadow(
-                                          color: Color(0xFFFAE7F8),
-                                          blurRadius: 80.r,
-                                          offset: Offset(-15.w, 6.h),
-                                        ),
-                                        Shadow(
-                                          color: Color(0xFFFAE7F8),
-                                          blurRadius: 80.r,
-                                          offset: Offset(-15.w, -6.h),
-                                        ),
-                                      ],
-                                      fontSize: 16.sp,
-                                      color: const Color.fromARGB(
-                                        255,
-                                        119,
-                                        83,
-                                        92,
-                                      ),
-                                      fontWeight: FontWeight.w400,
-                                    );
-
-                                    if (!adminSnap.hasData) {
-                                      return Text(
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.mainBookAppointmentOnline,
-                                        textAlign: TextAlign.center,
-                                        style: baseStyle,
-                                      );
-                                    }
-
-                                    final admin =
-                                        adminSnap.data!.data()
-                                            as Map<String, dynamic>?;
-                                    final open =
-                                        admin?['initialTime'] as String? ??
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.commonNotSet;
-                                    final close =
-                                        admin?['finalTime'] as String? ??
-                                        AppLocalizations.of(
-                                          context,
-                                        )!.commonNotSet;
-
-                                    return Row(
-                                      spacing: 7.w,
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: [
-                                        Text(
-                                          AppLocalizations.of(
-                                            context,
-                                          )!.mainOpenLabel(open),
-                                          textAlign: TextAlign.center,
-                                          style: baseStyle.copyWith(
-                                            fontSize: 16.sp,
-                                          ),
-                                        ),
-
-                                        Text(
-                                          AppLocalizations.of(
-                                            context,
-                                          )!.mainCloseLabel(close),
-                                          textAlign: TextAlign.center,
-                                          style: baseStyle.copyWith(
-                                            fontSize: 16.sp,
-                                          ),
-                                        ),
-                                      ],
-                                    );
-                                  },
-                                ),
-                              ),
-                              Padding(
-                                padding: EdgeInsets.only(top: 12.h),
-                                child: GestureDetector(
-                                  onTap: () {
-                                    Navigator.of(
-                                      context,
-                                    ).pushNamed('/services');
-                                  },
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: 8.h,
-                                      horizontal: 22.w,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Color.fromARGB(255, 119, 83, 92),
-                                      borderRadius: BorderRadius.circular(25.r),
-                                      border: Border.all(
-                                        color: const Color.fromARGB(
-                                          255,
-                                          240,
-                                          196,
-                                          202,
-                                        ),
-                                        width: 1.w,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      AppLocalizations.of(
-                                        context,
-                                      )!.mainBookYourAppointment,
-                                      style: rockFont.copyWith(
-                                        fontSize: 19.sp,
-                                        color: const Color(0xFFF3E0E8),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            Column(
-              children: [
-                Divider(height: 1.h, color: Color.fromARGB(245, 178, 131, 155)),
-                Column(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 50.w,
-                        vertical: 20.h,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Expanded(
-                            child: Container(
-                              height: 1.h,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.centerRight,
-                                  end: Alignment.centerLeft,
-                                  colors: [
-                                    Color.fromARGB(245, 178, 131, 155),
-                                    Colors.transparent,
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 15.sp),
-                            child: Text(
-                              AppLocalizations.of(context)!.mainPopularServices,
-                              style: TextStyle(fontFamily: 'Overpass', 
-                                fontSize: 20.sp,
-                                color: const Color.fromARGB(255, 119, 83, 92),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Container(
-                              height: 1.h,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.centerLeft,
-                                  end: Alignment.centerRight,
-                                  colors: [
-                                    Color.fromARGB(245, 178, 131, 155),
-                                    Colors.transparent,
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    StreamBuilder<DocumentSnapshot>(
-                      stream: FirebaseFirestore.instance
-                          .collection('admin')
-                          .doc('settings')
-                          .snapshots(),
-                      builder: (context, adminSnapshot) {
-                        if (!adminSnapshot.hasData) {
-                          return const SizedBox.shrink();
-                        }
-
-                        final admin =
-                            adminSnapshot.data!.data() as Map<String, dynamic>?;
-                        final popular = List.from(
-                          admin?['popularServices'] ?? [],
-                        );
-                        final entries = popular
-                            .whereType<Map<String, dynamic>>()
-                            .toList();
-
-                        if (entries.isEmpty) {
-                          return const SizedBox.shrink();
-                        }
-
-                        return Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 12.w,
-                          runSpacing: 12.h,
-                          children: List.generate(entries.length, (index) {
-                            final entry = entries[index];
-                            return _buildPopularServiceCard(
-                              context,
-                              entry,
-                              index,
-                            );
-                          }),
-                        );
-                      },
-                    ),
-                    Padding(
-                      padding: EdgeInsets.only(top: 15.h),
-                      child: Divider(
-                        height: 1.h,
-                        color: Color.fromARGB(245, 178, 131, 155),
-                      ),
-                    ),
-                  ],
-                ),
-                StreamBuilder<DocumentSnapshot>(
-                  stream: FirebaseFirestore.instance
-                      .collection('admin')
-                      .doc('settings')
-                      .snapshots(),
-                  builder: (context, snap) {
-                    if (!snap.hasData) return const SizedBox.shrink();
-                    final admin = snap.data!.data() as Map<String, dynamic>?;
-                    final gallery = List<String>.from(
-                      (admin?['galleryImages'] as List?)?.map(
-                            (e) => e.toString(),
-                          ) ??
-                          [],
-                    ).where((url) => url.isNotEmpty).toList();
-
-                    if (gallery.length < 3) return const SizedBox.shrink();
-
-                    return Column(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              Stack(
+                children: [
+                  SizedBox(
+                    height: 0.48.sh,
+                    width: 1.sw,
+                    child: Stack(
+                      fit: StackFit.expand,
                       children: [
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 50.w,
-                            vertical: 20.h,
+                        Opacity(
+                          opacity: 0.8,
+                          child: Image.asset(
+                            'assets/front_img.jpeg',
+                            fit: BoxFit.cover,
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  height: 1.h,
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.centerRight,
-                                      end: Alignment.centerLeft,
-                                      colors: [
-                                        Color.fromARGB(245, 178, 131, 155),
-                                        Colors.transparent,
-                                      ],
-                                    ),
-                                  ),
+                        ),
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: 0.30.sh,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  const Color(0x00FAE7F8),
+                                  const Color(0xCCF3E0E8),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        Positioned(
+                          top: 35.h,
+                          left: 15.w,
+                          child: Builder(
+                            builder: (ctx) => Container(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: const Color(
+                                  0xFFFAE7F8,
+                                ).withOpacity(0.55),
+                              ),
+                              child: IconButton(
+                                onPressed: () => Scaffold.of(ctx).openDrawer(),
+                                icon: Icon(
+                                  Icons.menu,
+                                  size: 28.sp,
+                                  color: const Color.fromARGB(255, 119, 83, 92),
                                 ),
                               ),
-                              Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 15.sp,
-                                ),
-                                child: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  )!.mainGalleryTitle,
-                                  style: TextStyle(fontFamily: 'Overpass', 
-                                    fontSize: 20.sp,
+                            ),
+                          ),
+                        ),
+
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              vertical: 20.h,
+                              horizontal: 30.w,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'Mon Chérie',
+                                  style: TextStyle(
+                                    fontFamily: 'Merriweather',
+                                    fontSize: 34.sp,
+
                                     color: const Color.fromARGB(
                                       255,
                                       119,
                                       83,
                                       92,
                                     ),
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                              ),
-                              Expanded(
-                                child: Container(
-                                  height: 1.h,
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.centerLeft,
-                                      end: Alignment.centerRight,
-                                      colors: [
-                                        Color.fromARGB(245, 178, 131, 155),
-                                        Colors.transparent,
+                                Padding(
+                                  padding: EdgeInsets.only(
+                                    bottom: 10.h,
+                                    top: 2.h,
+                                  ),
+                                  child: SizedBox(
+                                    width: 0.68.sw,
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Container(
+                                            height: 1.h,
+                                            decoration: BoxDecoration(
+                                              gradient: LinearGradient(
+                                                begin: Alignment.centerRight,
+                                                end: Alignment.centerLeft,
+                                                colors: [
+                                                  Color.fromARGB(
+                                                    245,
+                                                    178,
+                                                    131,
+                                                    155,
+                                                  ),
+                                                  Colors.transparent,
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        Container(
+                                          width: 7.w,
+                                          height: 7.w,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: Color.fromARGB(
+                                              255,
+                                              199,
+                                              145,
+                                              155,
+                                            ),
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: Container(
+                                            height: 1.h,
+                                            decoration: BoxDecoration(
+                                              gradient: LinearGradient(
+                                                begin: Alignment.centerLeft,
+                                                end: Alignment.centerRight,
+                                                colors: [
+                                                  Color.fromARGB(
+                                                    245,
+                                                    178,
+                                                    131,
+                                                    155,
+                                                  ),
+                                                  Colors.transparent,
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20.w),
-                          child: Row(
-                            children: List.generate(3, (i) {
-                              return Expanded(
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 5.w,
-                                  ),
-                                  child: GestureDetector(
-                                    onTap: () =>
-                                        _openGalleryImage(context, gallery[i]),
-                                    child: Hero(
-                                      tag: gallery[i],
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(
-                                          16.r,
+                                Padding(
+                                  padding: EdgeInsets.only(top: 6.h),
+                                  child: StreamBuilder<DocumentSnapshot>(
+                                    stream: FirebaseFirestore.instance
+                                        .collection('admin')
+                                        .doc('settings')
+                                        .snapshots(),
+                                    builder: (context, adminSnap) {
+                                      final baseStyle = TextStyle(
+                                        fontFamily: 'Overpass',
+                                        shadows: [
+                                          Shadow(
+                                            color: Color(0xFFFAE7F8),
+                                            blurRadius: 80.r,
+                                            offset: Offset(35.w, 6.h),
+                                          ),
+                                          Shadow(
+                                            color: Color(0xFFFAE7F8),
+                                            blurRadius: 80.r,
+                                            offset: Offset(35.w, -6.h),
+                                          ),
+                                          Shadow(
+                                            color: Color(0xFFFAE7F8),
+                                            blurRadius: 80.r,
+                                            offset: Offset(-15.w, 6.h),
+                                          ),
+                                          Shadow(
+                                            color: Color(0xFFFAE7F8),
+                                            blurRadius: 80.r,
+                                            offset: Offset(-15.w, -6.h),
+                                          ),
+                                        ],
+                                        fontSize: 16.sp,
+                                        color: const Color.fromARGB(
+                                          255,
+                                          119,
+                                          83,
+                                          92,
                                         ),
-                                        child: Image.network(
-                                          gallery[i],
-                                          height: 110.h,
-                                          fit: BoxFit.cover,
+                                        fontWeight: FontWeight.w400,
+                                      );
+
+                                      if (!adminSnap.hasData) {
+                                        return Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.mainBookAppointmentOnline,
+                                          textAlign: TextAlign.center,
+                                          style: baseStyle,
+                                        );
+                                      }
+
+                                      final admin =
+                                          adminSnap.data!.data()
+                                              as Map<String, dynamic>?;
+                                      final open =
+                                          admin?['initialTime'] as String? ??
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.commonNotSet;
+                                      final close =
+                                          admin?['finalTime'] as String? ??
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.commonNotSet;
+
+                                      return Row(
+                                        spacing: 7.w,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            )!.mainOpenLabel(open),
+                                            textAlign: TextAlign.center,
+                                            style: baseStyle.copyWith(
+                                              fontSize: 16.sp,
+                                            ),
+                                          ),
+
+                                          Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            )!.mainCloseLabel(close),
+                                            textAlign: TextAlign.center,
+                                            style: baseStyle.copyWith(
+                                              fontSize: 16.sp,
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.only(top: 12.h),
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      Navigator.of(
+                                        context,
+                                      ).pushNamed('/services');
+                                    },
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 8.h,
+                                        horizontal: 22.w,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Color.fromARGB(255, 119, 83, 92),
+                                        borderRadius: BorderRadius.circular(
+                                          25.r,
+                                        ),
+                                        border: Border.all(
+                                          color: const Color.fromARGB(
+                                            255,
+                                            240,
+                                            196,
+                                            202,
+                                          ),
+                                          width: 1.w,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        )!.mainBookYourAppointment,
+                                        style: rockFont.copyWith(
+                                          fontSize: 19.sp,
+                                          color: const Color(0xFFF3E0E8),
                                         ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              );
-                            }),
+                              ],
+                            ),
                           ),
                         ),
-                        SizedBox(height: 20.h),
                       ],
-                    );
-                  },
+                    ),
+                  ),
+                ],
+              ),
+              Column(
+                children: [
+                  _buildAccountBanner(context),
+                  Divider(
+                    height: 1.h,
+                    color: Color.fromARGB(245, 178, 131, 155),
+                  ),
+
+                  Column(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 50.w,
+                          vertical: 20.h,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Container(
+                                height: 1.h,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.centerRight,
+                                    end: Alignment.centerLeft,
+                                    colors: [
+                                      Color.fromARGB(245, 178, 131, 155),
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 15.sp),
+                              child: Text(
+                                AppLocalizations.of(
+                                  context,
+                                )!.mainPopularServices,
+                                style: TextStyle(
+                                  fontFamily: 'Overpass',
+                                  fontSize: 20.sp,
+                                  color: const Color.fromARGB(255, 119, 83, 92),
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Container(
+                                height: 1.h,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
+                                    colors: [
+                                      Color.fromARGB(245, 178, 131, 155),
+                                      Colors.transparent,
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      StreamBuilder<DocumentSnapshot>(
+                        stream: FirebaseFirestore.instance
+                            .collection('admin')
+                            .doc('settings')
+                            .snapshots(),
+                        builder: (context, adminSnapshot) {
+                          if (!adminSnapshot.hasData) {
+                            return const SizedBox.shrink();
+                          }
+
+                          final admin =
+                              adminSnapshot.data!.data()
+                                  as Map<String, dynamic>?;
+                          final popular = List.from(
+                            admin?['popularServices'] ?? [],
+                          );
+                          final entries = popular
+                              .whereType<Map<String, dynamic>>()
+                              .toList();
+
+                          if (entries.isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+
+                          return Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 12.w,
+                            runSpacing: 12.h,
+                            children: List.generate(entries.length, (index) {
+                              final entry = entries[index];
+                              return _buildPopularServiceCard(
+                                context,
+                                entry,
+                                index,
+                              );
+                            }),
+                          );
+                        },
+                      ),
+                      Padding(
+                        padding: EdgeInsets.only(top: 15.h),
+                        child: Divider(
+                          height: 1.h,
+                          color: Color.fromARGB(245, 178, 131, 155),
+                        ),
+                      ),
+                    ],
+                  ),
+                  StreamBuilder<DocumentSnapshot>(
+                    stream: FirebaseFirestore.instance
+                        .collection('admin')
+                        .doc('settings')
+                        .snapshots(),
+                    builder: (context, snap) {
+                      if (!snap.hasData) return const SizedBox.shrink();
+                      final admin = snap.data!.data() as Map<String, dynamic>?;
+                      final gallery = List<String>.from(
+                        (admin?['galleryImages'] as List?)?.map(
+                              (e) => e.toString(),
+                            ) ??
+                            [],
+                      ).where((url) => url.isNotEmpty).toList();
+
+                      if (gallery.length < 3) return const SizedBox.shrink();
+
+                      return Column(
+                        children: [
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 50.w,
+                              vertical: 20.h,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Expanded(
+                                  child: Container(
+                                    height: 1.h,
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.centerRight,
+                                        end: Alignment.centerLeft,
+                                        colors: [
+                                          Color.fromARGB(245, 178, 131, 155),
+                                          Colors.transparent,
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 15.sp,
+                                  ),
+                                  child: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    )!.mainGalleryTitle,
+                                    style: TextStyle(
+                                      fontFamily: 'Overpass',
+                                      fontSize: 20.sp,
+                                      color: const Color.fromARGB(
+                                        255,
+                                        119,
+                                        83,
+                                        92,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Container(
+                                    height: 1.h,
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        begin: Alignment.centerLeft,
+                                        end: Alignment.centerRight,
+                                        colors: [
+                                          Color.fromARGB(245, 178, 131, 155),
+                                          Colors.transparent,
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20.w),
+                            child: Row(
+                              children: List.generate(3, (i) {
+                                return Expanded(
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 5.w,
+                                    ),
+                                    child: GestureDetector(
+                                      onTap: () => _openGalleryImage(
+                                        context,
+                                        gallery[i],
+                                      ),
+                                      child: Hero(
+                                        tag: gallery[i],
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            16.r,
+                                          ),
+                                          child: Image.network(
+                                            gallery[i],
+                                            height: 110.h,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }),
+                            ),
+                          ),
+                          SizedBox(height: 20.h),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AccountBannerCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String message;
+  final String buttonText;
+  final TextStyle titleStyle;
+  final TextStyle bodyStyle;
+  final VoidCallback onPressed;
+
+  const _AccountBannerCard({
+    required this.icon,
+    required this.title,
+    required this.message,
+    required this.buttonText,
+    required this.titleStyle,
+    required this.bodyStyle,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 8.h),
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF3E0E8),
+          borderRadius: BorderRadius.circular(16.r),
+          border: Border.all(color: const Color(0xFFF0C4CA), width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF77535C).withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              width: 38.w,
+              height: 38.w,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF7E6EE),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: const Color(0xFF77535C), size: 20.sp),
+            ),
+
+            SizedBox(width: 10.w),
+
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: titleStyle.copyWith(fontSize: 15.sp),
+                  ),
+                  SizedBox(height: 2.h),
+                  Text(
+                    message,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: bodyStyle.copyWith(fontSize: 12.sp, height: 1.25),
+                  ),
+                ],
+              ),
+            ),
+
+            SizedBox(width: 6.w),
+
+            TextButton(
+              onPressed: onPressed,
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: Text(
+                buttonText,
+                style: TextStyle(
+                  fontFamily: 'Raleway',
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF77535C),
                 ),
-              ],
+              ),
             ),
           ],
         ),

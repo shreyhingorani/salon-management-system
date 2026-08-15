@@ -450,6 +450,49 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get cartRequestCooldownTitle => 'Please Wait';
+
+  @override
+  String cartRequestCooldownMessage(String time) {
+    return 'You recently sent an appointment request. Please wait $time before sending another request.';
+  }
+
+  @override
+  String cartRequestTryAgainIn(String time) {
+    return 'Try again in $time';
+  }
+
+  @override
+  String get guestBannerTitle => 'You\'re browsing as a guest';
+
+  @override
+  String get guestBannerMessage => 'Sign in to book appointments and receive appointment updates.';
+
+  @override
+  String get guestBannerSignIn => 'Sign In';
+
+  @override
+  String get guestSignInTitle => 'Sign in to continue';
+
+  @override
+  String get guestSignInMessage => 'You need an account to book an appointment. Sign in to continue.';
+
+  @override
+  String get guestCartTitle => 'Sign in to continue';
+
+  @override
+  String get guestCartMessage => 'Your appointment cart is available after you sign in.';
+
+  @override
+  String get notificationBannerTitle => 'Appointment notifications';
+
+  @override
+  String get notificationBannerMessage => 'Stay updated when your appointment is approved, rescheduled, or cancelled.';
+
+  @override
+  String get notificationBannerButton => 'Enable Notifications';
+
+  @override
   String get findUsUnableToOpenLink => 'Unable to open this link.';
 
   @override

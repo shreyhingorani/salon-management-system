@@ -459,9 +459,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             final List<dynamic> offDays = settings['offDays'] ?? [];
             final int maxInFutureDays = settings['maxInFutureDays'] ?? 30;
 
-            final int weekdayIndex = (_selectedDate.weekday == 7)
-                ? 6
-                : _selectedDate.weekday - 1;
+            // `workingDays` stored as DateTime.weekday values (1..7).
+            final int weekdayIndex = _selectedDate.weekday; // 1..7
             final bool isWorkingDay = workingDays.contains(weekdayIndex);
             final bool isOffDay = offDays.contains(dateStr);
             final bool isClosed = !isWorkingDay || isOffDay;

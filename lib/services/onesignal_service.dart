@@ -18,6 +18,8 @@ class OneSignalService {
     if (kIsWeb) return;
     if (_isInitialized) return;
 
+    if (_isInitialized) return;
+
     OneSignal.initialize(appId);
     _isInitialized = true;
   }
@@ -51,7 +53,6 @@ class OneSignalService {
 
   void setupClickListener(GlobalKey<NavigatorState> navigatorKey) {
     if (kIsWeb) return;
-
     OneSignal.Notifications.addClickListener((event) {
       final data = event.notification.additionalData;
       final type = data?['type'] as String?;

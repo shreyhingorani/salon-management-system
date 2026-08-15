@@ -33,30 +33,13 @@ class _RequestListState extends State<RequestList> {
   final TextEditingController rescheduledMessage = TextEditingController();
   late String selectedSection;
   late String? selectedStatus;
+  final Set<String> _processingAppointments = {};
   Future<void> _markCompleted({
     required DocumentReference appointmentRef,
-    required String userId,
   }) async {
-    final userRef = FirebaseFirestore.instance.collection('users').doc(userId);
-
-    await FirebaseFirestore.instance.runTransaction((transaction) async {
-      final userSnap = await transaction.get(userRef);
-
-      final userData = userSnap.data() as Map<String, dynamic>? ?? {};
-
-      final int currentPoints =
-          (userData['penaltyPoints'] as num?)?.toInt() ?? 0;
-
-      final int newPoints = currentPoints > 0 ? currentPoints - 1 : 0;
-
-      transaction.update(appointmentRef, {
-        'status': 'completed',
-        'completedAt': FieldValue.serverTimestamp(),
-      });
-
-      transaction.set(userRef, {
-        'penaltyPoints': newPoints,
-      }, SetOptions(merge: true));
+    await appointmentRef.update({
+      'status': 'completed',
+      'completedAt': FieldValue.serverTimestamp(),
     });
   }
 
@@ -180,7 +163,7 @@ class _RequestListState extends State<RequestList> {
 
   bool _shouldShowScheduled(Map<String, dynamic> data) {
     final status = data['status'] as String?;
-    return status == 'approved';
+    return status == 'approved' || status == 'completed' || status == 'absent';
   }
 
   bool _shouldShowForRecords(Map<String, dynamic> data) {
@@ -228,7 +211,8 @@ class _RequestListState extends State<RequestList> {
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       label: Text(
         label,
-        style: TextStyle(fontFamily: 'RocknRollOne', 
+        style: TextStyle(
+          fontFamily: 'RocknRollOne',
           letterSpacing: isMacedonian ? -4 : 0,
           fontSize: 16.sp,
           color: selected ? Colors.white : _primaryText,
@@ -258,7 +242,8 @@ class _RequestListState extends State<RequestList> {
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 2.h),
       label: Text(
         label,
-        style: TextStyle(fontFamily: 'Overpass', 
+        style: TextStyle(
+          fontFamily: 'Overpass',
           fontSize: 11.sp,
           fontWeight: FontWeight.w600,
           color: textColor,
@@ -293,7 +278,8 @@ class _RequestListState extends State<RequestList> {
           SizedBox(height: 18.h),
           Text(
             message,
-            style: TextStyle(fontFamily: 'RocknRollOne', 
+            style: TextStyle(
+              fontFamily: 'RocknRollOne',
               wordSpacing: isMacedonian ? 4 : 0,
               letterSpacing: isMacedonian ? -4 : 0,
               fontSize: 18.sp,
@@ -303,7 +289,8 @@ class _RequestListState extends State<RequestList> {
           SizedBox(height: 6.h),
           Text(
             AppLocalizations.of(context)!.reqListNothingToShow,
-            style: TextStyle(fontFamily: 'Overpass', 
+            style: TextStyle(
+              fontFamily: 'Overpass',
               fontSize: 13.sp,
               color: _primaryText.withOpacity(0.6),
             ),
@@ -318,11 +305,11 @@ class _RequestListState extends State<RequestList> {
     final locale = Localizations.localeOf(context);
     final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
     final dancingFont = isMacedonian
-        ? TextStyle(fontFamily: 'MarckScript', )
-        : TextStyle(fontFamily: 'DancingScript', );
+        ? TextStyle(fontFamily: 'MarckScript')
+        : TextStyle(fontFamily: 'DancingScript');
     final rockFont = isMacedonian
         ? TextStyle(fontFamily: 'Comfortaa', fontWeight: FontWeight.bold)
-        : TextStyle(fontFamily: 'RocknRollOne', );
+        : TextStyle(fontFamily: 'RocknRollOne');
     return Scaffold(
       appBar: AppBar(
         iconTheme: const IconThemeData(color: _primaryText),
@@ -501,6 +488,15 @@ class _RequestListState extends State<RequestList> {
                       AppLocalizations.of(context)!.reqListNoAppointmentsYet,
                     );
                   }
+                  if (appoSnap.hasError) {
+                    debugPrint(
+                      'Admin appointment stream error: ${appoSnap.error}',
+                    );
+
+                    return _emptyState(
+                      'Could not load appointments: ${appoSnap.error}',
+                    );
+                  }
                   final docs = appoSnap.data!.docs;
                   final List<QueryDocumentSnapshot> visibleDocs =
                       _filterAppointments(docs);
@@ -618,7 +614,8 @@ class _RequestListState extends State<RequestList> {
                                           AppLocalizations.of(
                                             context,
                                           )!.reqListRequestedServices,
-                                          style: TextStyle(fontFamily: 'Overpass', 
+                                          style: TextStyle(
+                                            fontFamily: 'Overpass',
                                             fontSize: 14.sp,
                                             fontWeight: FontWeight.w600,
                                             color: _primaryText.withOpacity(
@@ -666,7 +663,8 @@ class _RequestListState extends State<RequestList> {
                                                   ),
                                                   child: Text(
                                                     '- $name',
-                                                    style: TextStyle(fontFamily: 'Overpass', 
+                                                    style: TextStyle(
+                                                      fontFamily: 'Overpass',
                                                       fontSize: 15.sp,
                                                       fontWeight:
                                                           FontWeight.w600,
@@ -686,7 +684,8 @@ class _RequestListState extends State<RequestList> {
                                           children: [
                                             Text(
                                               "${AppLocalizations.of(context)!.commonTotal}:",
-                                              style: TextStyle(fontFamily: 'Overpass', 
+                                              style: TextStyle(
+                                                fontFamily: 'Overpass',
                                                 fontSize: 14.sp,
                                                 color: _primaryText.withOpacity(
                                                   0.75,
@@ -739,7 +738,8 @@ class _RequestListState extends State<RequestList> {
                                                       )!.commonNotAvailable;
                                                 return Text(
                                                   priceText,
-                                                  style: TextStyle(fontFamily: 'Raleway', 
+                                                  style: TextStyle(
+                                                    fontFamily: 'Raleway',
                                                     fontSize: 15.sp,
                                                     fontWeight: FontWeight.w700,
                                                     color: _primaryText,
@@ -761,6 +761,8 @@ class _RequestListState extends State<RequestList> {
                                                 flex: 2,
                                                 child: OutlinedButton(
                                                   onPressed: () async {
+                                                    final sheetContext =
+                                                        context;
                                                     final confirmed = await showDialog<bool>(
                                                       context: context,
                                                       builder: (dialogContext) {
@@ -777,7 +779,9 @@ class _RequestListState extends State<RequestList> {
                                                             AppLocalizations.of(
                                                               context,
                                                             )!.reqListRejectAppointmentTitle,
-                                                            style: TextStyle(fontFamily: 'RocknRollOne', 
+                                                            style: TextStyle(
+                                                              fontFamily:
+                                                                  'RocknRollOne',
                                                               color:
                                                                   _primaryText,
                                                               fontSize: 19.sp,
@@ -787,7 +791,9 @@ class _RequestListState extends State<RequestList> {
                                                             AppLocalizations.of(
                                                               context,
                                                             )!.reqListRejectAppointmentConfirm,
-                                                            style: TextStyle(fontFamily: 'Overpass', 
+                                                            style: TextStyle(
+                                                              fontFamily:
+                                                                  'Overpass',
                                                               color:
                                                                   _primaryText,
                                                               fontSize: 15.sp,
@@ -804,7 +810,9 @@ class _RequestListState extends State<RequestList> {
                                                                 AppLocalizations.of(
                                                                   context,
                                                                 )!.commonCancel,
-                                                                style: TextStyle(fontFamily: 'Overpass', 
+                                                                style: TextStyle(
+                                                                  fontFamily:
+                                                                      'Overpass',
                                                                   color:
                                                                       _primaryText,
                                                                   fontWeight:
@@ -830,7 +838,9 @@ class _RequestListState extends State<RequestList> {
                                                                 AppLocalizations.of(
                                                                   context,
                                                                 )!.actionReject,
-                                                                style: TextStyle(fontFamily: 'Overpass', 
+                                                                style: TextStyle(
+                                                                  fontFamily:
+                                                                      'Overpass',
                                                                   color: Colors
                                                                       .white,
                                                                   fontWeight:
@@ -846,26 +856,66 @@ class _RequestListState extends State<RequestList> {
 
                                                     if (confirmed != true)
                                                       return;
-                                                    Navigator.pop(context);
 
-                                                    await FirebaseFirestore
-                                                        .instance
-                                                        .collection(
-                                                          'appointments',
-                                                        )
-                                                        .doc(
-                                                          visibleDocs[index].id,
-                                                        )
-                                                        .update({
-                                                          'status': 'rejected',
-                                                          'rejectedAt':
-                                                              FieldValue.serverTimestamp(),
+                                                    final apptId =
+                                                        visibleDocs[index].id;
+                                                    if (_processingAppointments
+                                                        .contains(apptId))
+                                                      return;
+                                                    setState(() {
+                                                      _processingAppointments
+                                                          .add(apptId);
+                                                    });
+
+                                                    try {
+                                                      await FirebaseFirestore
+                                                          .instance
+                                                          .collection(
+                                                            'appointments',
+                                                          )
+                                                          .doc(apptId)
+                                                          .update({
+                                                            'status':
+                                                                'rejected',
+                                                            'rejectedAt':
+                                                                FieldValue.serverTimestamp(),
+                                                          });
+
+                                                      await notifyBackend(
+                                                        appointmentId: apptId,
+                                                        action: 'rejected',
+                                                      );
+
+                                                      if (mounted)
+                                                        Navigator.pop(
+                                                          sheetContext,
+                                                        );
+                                                    } catch (e, stackTrace) {
+                                                      debugPrint(
+                                                        'Reject failed: $e',
+                                                      );
+                                                      debugPrintStack(
+                                                        stackTrace: stackTrace,
+                                                      );
+                                                      if (mounted) {
+                                                        ScaffoldMessenger.of(
+                                                          context,
+                                                        ).showSnackBar(
+                                                          const SnackBar(
+                                                            content: Text(
+                                                              'Could not reject appointment.',
+                                                            ),
+                                                          ),
+                                                        );
+                                                      }
+                                                    } finally {
+                                                      if (mounted) {
+                                                        setState(() {
+                                                          _processingAppointments
+                                                              .remove(apptId);
                                                         });
-                                                    notifyBackend(
-                                                      appointmentId:
-                                                          visibleDocs[index].id,
-                                                      action: 'rejected',
-                                                    );
+                                                      }
+                                                    }
                                                   },
                                                   style: OutlinedButton.styleFrom(
                                                     side: BorderSide(
@@ -882,7 +932,8 @@ class _RequestListState extends State<RequestList> {
                                                     AppLocalizations.of(
                                                       context,
                                                     )!.actionReject,
-                                                    style: TextStyle(fontFamily: 'Overpass', 
+                                                    style: TextStyle(
+                                                      fontFamily: 'Overpass',
                                                       fontSize: 10.sp,
                                                       fontWeight:
                                                           FontWeight.bold,
@@ -896,6 +947,8 @@ class _RequestListState extends State<RequestList> {
                                                 flex: 3,
                                                 child: OutlinedButton(
                                                   onPressed: () {
+                                                    final sheetContext =
+                                                        context;
                                                     showDialog(
                                                       context: context,
                                                       barrierDismissible: false,
@@ -931,7 +984,9 @@ class _RequestListState extends State<RequestList> {
                                                                 controller:
                                                                     rescheduledMessage,
                                                                 maxLines: 4,
-                                                                style: TextStyle(fontFamily: 'Overpass', 
+                                                                style: TextStyle(
+                                                                  fontFamily:
+                                                                      'Overpass',
                                                                   color:
                                                                       _primaryText,
                                                                 ),
@@ -948,7 +1003,9 @@ class _RequestListState extends State<RequestList> {
                                                                         BorderSide
                                                                             .none,
                                                                   ),
-                                                                  hintStyle: TextStyle(fontFamily: 'Overpass', 
+                                                                  hintStyle: TextStyle(
+                                                                    fontFamily:
+                                                                        'Overpass',
                                                                     fontSize:
                                                                         12.sp,
                                                                     color: _primaryText
@@ -994,7 +1051,9 @@ class _RequestListState extends State<RequestList> {
                                                                         AppLocalizations.of(
                                                                           context,
                                                                         )!.commonCancel,
-                                                                        style: TextStyle(fontFamily: 'Overpass', 
+                                                                        style: TextStyle(
+                                                                          fontFamily:
+                                                                              'Overpass',
                                                                           fontWeight:
                                                                               FontWeight.bold,
                                                                           color:
@@ -1008,8 +1067,10 @@ class _RequestListState extends State<RequestList> {
                                                                   ),
                                                                   Expanded(
                                                                     child: ElevatedButton(
-                                                                      onPressed: () {
-                                                                        FirebaseFirestore
+                                                                      onPressed: () async {
+                                                                        final dialogContext =
+                                                                            context;
+                                                                        await FirebaseFirestore
                                                                             .instance
                                                                             .collection(
                                                                               'appointments',
@@ -1021,16 +1082,21 @@ class _RequestListState extends State<RequestList> {
                                                                               'status': 'rescheduling',
                                                                               'rescheduleRequestMessage': rescheduledMessage.text,
                                                                             });
-                                                                        notifyBackend(
+
+                                                                        await notifyBackend(
                                                                           appointmentId:
                                                                               visibleDocs[index].id,
                                                                           action:
                                                                               'rescheduling',
                                                                         );
+
                                                                         rescheduledMessage
                                                                             .clear();
                                                                         Navigator.pop(
-                                                                          context,
+                                                                          dialogContext,
+                                                                        );
+                                                                        Navigator.pop(
+                                                                          sheetContext,
                                                                         );
                                                                       },
                                                                       style: ElevatedButton.styleFrom(
@@ -1046,7 +1112,9 @@ class _RequestListState extends State<RequestList> {
                                                                         AppLocalizations.of(
                                                                           context,
                                                                         )!.commonSend,
-                                                                        style: TextStyle(fontFamily: 'Overpass', 
+                                                                        style: TextStyle(
+                                                                          fontFamily:
+                                                                              'Overpass',
                                                                           fontWeight:
                                                                               FontWeight.bold,
                                                                           color:
@@ -1078,7 +1146,8 @@ class _RequestListState extends State<RequestList> {
                                                     AppLocalizations.of(
                                                       context,
                                                     )!.actionReschedule,
-                                                    style: TextStyle(fontFamily: 'Overpass', 
+                                                    style: TextStyle(
+                                                      fontFamily: 'Overpass',
                                                       fontSize: 10.sp,
                                                       fontWeight:
                                                           FontWeight.bold,
@@ -1091,25 +1160,64 @@ class _RequestListState extends State<RequestList> {
                                               Flexible(
                                                 flex: 2,
                                                 child: ElevatedButton(
-                                                  onPressed: () {
-                                                    Navigator.pop(context);
-                                                    FirebaseFirestore.instance
-                                                        .collection(
-                                                          'appointments',
-                                                        )
-                                                        .doc(
-                                                          visibleDocs[index].id,
-                                                        )
-                                                        .update({
-                                                          'status': 'approved',
-                                                          'approvedAt':
-                                                              FieldValue.serverTimestamp(),
+                                                  onPressed: () async {
+                                                    final apptId =
+                                                        visibleDocs[index].id;
+                                                    if (_processingAppointments
+                                                        .contains(apptId))
+                                                      return;
+                                                    setState(() {
+                                                      _processingAppointments
+                                                          .add(apptId);
+                                                    });
+
+                                                    try {
+                                                      await FirebaseFirestore
+                                                          .instance
+                                                          .collection(
+                                                            'appointments',
+                                                          )
+                                                          .doc(apptId)
+                                                          .update({
+                                                            'status':
+                                                                'approved',
+                                                            'approvedAt':
+                                                                FieldValue.serverTimestamp(),
+                                                          });
+
+                                                      await notifyBackend(
+                                                        appointmentId: apptId,
+                                                        action: 'approved',
+                                                      );
+
+                                                      if (mounted)
+                                                        Navigator.pop(context);
+                                                    } catch (e, stackTrace) {
+                                                      debugPrint(
+                                                        'Approve failed: $e',
+                                                      );
+                                                      debugPrintStack(
+                                                        stackTrace: stackTrace,
+                                                      );
+                                                      if (mounted) {
+                                                        ScaffoldMessenger.of(
+                                                          context,
+                                                        ).showSnackBar(
+                                                          const SnackBar(
+                                                            content: Text(
+                                                              'Could not approve appointment.',
+                                                            ),
+                                                          ),
+                                                        );
+                                                      }
+                                                    } finally {
+                                                      if (mounted) {
+                                                        setState(() {
+                                                          _processingAppointments
+                                                              .remove(apptId);
                                                         });
-                                                    notifyBackend(
-                                                      appointmentId:
-                                                          visibleDocs[index].id,
-                                                      action: 'approved',
-                                                    );
+                                                      }
+                                                    }
                                                   },
                                                   style: ElevatedButton.styleFrom(
                                                     backgroundColor:
@@ -1125,7 +1233,8 @@ class _RequestListState extends State<RequestList> {
                                                     AppLocalizations.of(
                                                       context,
                                                     )!.actionApprove,
-                                                    style: TextStyle(fontFamily: 'Overpass', 
+                                                    style: TextStyle(
+                                                      fontFamily: 'Overpass',
                                                       fontSize: 10.sp,
                                                       fontWeight:
                                                           FontWeight.bold,
@@ -1136,88 +1245,20 @@ class _RequestListState extends State<RequestList> {
                                               ),
                                             ],
                                           )
-                                        else if (isApproved)
+                                        else if (isApproved &&
+                                            DateTime.now().isBefore(
+                                              dt.add(
+                                                const Duration(minutes: 15),
+                                              ),
+                                            ))
                                           Row(
                                             children: [
                                               Expanded(
                                                 child: OutlinedButton(
-                                                  onPressed: () async {
-                                                    await _markCompleted(
-                                                      appointmentRef:
-                                                          visibleDocs[index]
-                                                              .reference,
-                                                      userId: userId,
-                                                    );
-
-                                                    if (mounted) {
-                                                      Navigator.pop(context);
-                                                    }
-                                                  },
-                                                  style: OutlinedButton.styleFrom(
-                                                    side: BorderSide(
-                                                      color: _primaryText,
-                                                    ),
-                                                    shape: RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            14.r,
-                                                          ),
-                                                    ),
-                                                  ),
-                                                  child: Text(
-                                                    AppLocalizations.of(
-                                                      context,
-                                                    )!.actionComplete,
-                                                    style: TextStyle(fontFamily: 'Overpass', 
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      color: _primaryText,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(width: 10.w),
-                                              Expanded(
-                                                child: OutlinedButton(
-                                                  onPressed: () async {
-                                                    await _markAbsent(
-                                                      appointmentRef:
-                                                          visibleDocs[index]
-                                                              .reference,
-                                                      userId: userId,
-                                                    );
-
-                                                    if (mounted) {
-                                                      Navigator.pop(context);
-                                                    }
-                                                  },
-                                                  style: OutlinedButton.styleFrom(
-                                                    side: BorderSide(
-                                                      color: _primaryText,
-                                                    ),
-                                                    shape: RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            14.r,
-                                                          ),
-                                                    ),
-                                                  ),
-                                                  child: Text(
-                                                    AppLocalizations.of(
-                                                      context,
-                                                    )!.statusAbsent,
-                                                    style: TextStyle(fontFamily: 'Overpass', 
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      color: _primaryText,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(width: 10.w),
-                                              Expanded(
-                                                child: OutlinedButton(
                                                   onPressed: () {
+                                                    final sheetContext =
+                                                        context;
+
                                                     showDialog(
                                                       context: context,
                                                       barrierDismissible: false,
@@ -1235,7 +1276,9 @@ class _RequestListState extends State<RequestList> {
                                                             AppLocalizations.of(
                                                               context,
                                                             )!.reqListWantToRescheduleTitle,
-                                                            style: TextStyle(fontFamily: 'RocknRollOne', 
+                                                            style: TextStyle(
+                                                              fontFamily:
+                                                                  'RocknRollOne',
                                                               fontSize: 20.sp,
                                                               color:
                                                                   _primaryText,
@@ -1250,7 +1293,9 @@ class _RequestListState extends State<RequestList> {
                                                                 controller:
                                                                     rescheduledMessage,
                                                                 maxLines: 4,
-                                                                style: TextStyle(fontFamily: 'Overpass', 
+                                                                style: TextStyle(
+                                                                  fontFamily:
+                                                                      'Overpass',
                                                                   color:
                                                                       _primaryText,
                                                                 ),
@@ -1267,7 +1312,9 @@ class _RequestListState extends State<RequestList> {
                                                                         BorderSide
                                                                             .none,
                                                                   ),
-                                                                  hintStyle: TextStyle(fontFamily: 'Overpass', 
+                                                                  hintStyle: TextStyle(
+                                                                    fontFamily:
+                                                                        'Overpass',
                                                                     fontSize:
                                                                         12.sp,
                                                                     color: _primaryText
@@ -1313,7 +1360,9 @@ class _RequestListState extends State<RequestList> {
                                                                         AppLocalizations.of(
                                                                           context,
                                                                         )!.commonCancel,
-                                                                        style: TextStyle(fontFamily: 'Overpass', 
+                                                                        style: TextStyle(
+                                                                          fontFamily:
+                                                                              'Overpass',
                                                                           fontWeight:
                                                                               FontWeight.bold,
                                                                           color:
@@ -1327,8 +1376,11 @@ class _RequestListState extends State<RequestList> {
                                                                   ),
                                                                   Expanded(
                                                                     child: ElevatedButton(
-                                                                      onPressed: () {
-                                                                        FirebaseFirestore
+                                                                      onPressed: () async {
+                                                                        final dialogContext =
+                                                                            context;
+
+                                                                        await FirebaseFirestore
                                                                             .instance
                                                                             .collection(
                                                                               'appointments',
@@ -1340,16 +1392,22 @@ class _RequestListState extends State<RequestList> {
                                                                               'status': 'rescheduling',
                                                                               'rescheduleRequestMessage': rescheduledMessage.text,
                                                                             });
-                                                                        notifyBackend(
+
+                                                                        await notifyBackend(
                                                                           appointmentId:
                                                                               visibleDocs[index].id,
                                                                           action:
                                                                               'rescheduling',
                                                                         );
+
                                                                         rescheduledMessage
                                                                             .clear();
+
                                                                         Navigator.pop(
-                                                                          context,
+                                                                          dialogContext,
+                                                                        );
+                                                                        Navigator.pop(
+                                                                          sheetContext,
                                                                         );
                                                                       },
                                                                       style: ElevatedButton.styleFrom(
@@ -1365,7 +1423,9 @@ class _RequestListState extends State<RequestList> {
                                                                         AppLocalizations.of(
                                                                           context,
                                                                         )!.commonSend,
-                                                                        style: TextStyle(fontFamily: 'Overpass', 
+                                                                        style: TextStyle(
+                                                                          fontFamily:
+                                                                              'Overpass',
                                                                           fontWeight:
                                                                               FontWeight.bold,
                                                                           color:
@@ -1397,7 +1457,8 @@ class _RequestListState extends State<RequestList> {
                                                     AppLocalizations.of(
                                                       context,
                                                     )!.actionReschedule,
-                                                    style: TextStyle(fontFamily: 'Overpass', 
+                                                    style: TextStyle(
+                                                      fontFamily: 'Overpass',
                                                       fontWeight:
                                                           FontWeight.bold,
                                                       color: _primaryText,
@@ -1405,6 +1466,207 @@ class _RequestListState extends State<RequestList> {
                                                   ),
                                                 ),
                                               ),
+                                            ],
+                                          )
+                                        else if (isApproved &&
+                                            dt.isBefore(DateTime.now()))
+                                          Row(
+                                            children: [
+                                              Expanded(
+                                                child: Builder(
+                                                  builder: (context) {
+                                                    final apptId =
+                                                        visibleDocs[index].id;
+                                                    final processing =
+                                                        _processingAppointments
+                                                            .contains(apptId);
+
+                                                    if (processing) {
+                                                      return SizedBox(
+                                                        height: 48.h,
+                                                        child: Center(
+                                                          child: SizedBox(
+                                                            width: 24.w,
+                                                            height: 24.w,
+                                                            child: CircularProgressIndicator(
+                                                              color:
+                                                                  const Color(
+                                                                    0xFF7B4D5A,
+                                                                  ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      );
+                                                    }
+
+                                                    return OutlinedButton(
+                                                      onPressed: () async {
+                                                        if (_processingAppointments
+                                                            .contains(apptId))
+                                                          return;
+                                                        setState(() {
+                                                          _processingAppointments
+                                                              .add(apptId);
+                                                        });
+                                                        try {
+                                                          await _markCompleted(
+                                                            appointmentRef:
+                                                                visibleDocs[index]
+                                                                    .reference,
+                                                          );
+
+                                                          if (mounted)
+                                                            Navigator.pop(
+                                                              context,
+                                                            );
+                                                        } catch (e, st) {
+                                                          debugPrint(
+                                                            'Complete failed: $e',
+                                                          );
+                                                          debugPrintStack(
+                                                            stackTrace: st,
+                                                          );
+                                                          if (mounted) {
+                                                            ScaffoldMessenger.of(
+                                                              context,
+                                                            ).showSnackBar(
+                                                              const SnackBar(
+                                                                content: Text(
+                                                                  'Could not mark appointment completed.',
+                                                                ),
+                                                              ),
+                                                            );
+                                                          }
+                                                        } finally {
+                                                          if (mounted) {
+                                                            setState(() {
+                                                              _processingAppointments
+                                                                  .remove(
+                                                                    apptId,
+                                                                  );
+                                                            });
+                                                          }
+                                                        }
+                                                      },
+                                                      style: OutlinedButton.styleFrom(
+                                                        side: BorderSide(
+                                                          color: _primaryText,
+                                                        ),
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                14.r,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                      child: Text(
+                                                        AppLocalizations.of(
+                                                          context,
+                                                        )!.actionComplete,
+                                                        style: TextStyle(
+                                                          fontFamily:
+                                                              'Overpass',
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          color: _primaryText,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                              ),
+                                              SizedBox(width: 10.w),
+                                              Expanded(
+                                                child: Builder(
+                                                  builder: (context) {
+                                                    final apptId =
+                                                        visibleDocs[index].id;
+                                                    final processing =
+                                                        _processingAppointments
+                                                            .contains(apptId);
+
+                                                    if (processing) {
+                                                      return const SizedBox.shrink();
+                                                    }
+
+                                                    return OutlinedButton(
+                                                      onPressed: () async {
+                                                        if (_processingAppointments
+                                                            .contains(apptId))
+                                                          return;
+                                                        setState(() {
+                                                          _processingAppointments
+                                                              .add(apptId);
+                                                        });
+                                                        try {
+                                                          await _markAbsent(
+                                                            appointmentRef:
+                                                                visibleDocs[index]
+                                                                    .reference,
+                                                            userId: userId,
+                                                          );
+
+                                                          if (mounted)
+                                                            Navigator.pop(
+                                                              context,
+                                                            );
+                                                        } catch (e, st) {
+                                                          debugPrint(
+                                                            'Mark absent failed: $e',
+                                                          );
+                                                          debugPrintStack(
+                                                            stackTrace: st,
+                                                          );
+                                                          if (mounted) {
+                                                            ScaffoldMessenger.of(
+                                                              context,
+                                                            ).showSnackBar(
+                                                              const SnackBar(
+                                                                content: Text(
+                                                                  'Could not mark appointment absent.',
+                                                                ),
+                                                              ),
+                                                            );
+                                                          }
+                                                        } finally {
+                                                          if (mounted) {
+                                                            setState(() {
+                                                              _processingAppointments
+                                                                  .remove(
+                                                                    apptId,
+                                                                  );
+                                                            });
+                                                          }
+                                                        }
+                                                      },
+                                                      style: OutlinedButton.styleFrom(
+                                                        side: BorderSide(
+                                                          color: _primaryText,
+                                                        ),
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                14.r,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                      child: Text(
+                                                        AppLocalizations.of(
+                                                          context,
+                                                        )!.statusAbsent,
+                                                        style: TextStyle(
+                                                          fontFamily:
+                                                              'Overpass',
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          color: _primaryText,
+                                                        ),
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                              ),
+                                              SizedBox(width: 10.w),
                                             ],
                                           ),
                                       ],
@@ -1474,7 +1736,8 @@ class _RequestListState extends State<RequestList> {
                                             SizedBox(width: 5.w),
                                             Text(
                                               '${dt.day}/${dt.month}/${dt.year} • ${time.format(context)}',
-                                              style: TextStyle(fontFamily: 'Raleway', 
+                                              style: TextStyle(
+                                                fontFamily: 'Raleway',
                                                 fontSize: 13.sp,
                                                 color: _primaryText.withOpacity(
                                                   0.75,
@@ -1484,41 +1747,189 @@ class _RequestListState extends State<RequestList> {
                                             ),
                                           ],
                                         ),
-                                        if (status == 'approved' &&
-                                            selectedSection == 'scheduled')
+                                        // NEW
+                                        if (selectedSection == 'scheduled' &&
+                                            (status == 'completed' ||
+                                                status == 'absent' ||
+                                                (status == 'approved' &&
+                                                    dt.isBefore(
+                                                      DateTime.now(),
+                                                    ))))
                                           Padding(
                                             padding: EdgeInsets.only(top: 12.h),
-                                            child: Row(
-                                              children: [
-                                                Expanded(
-                                                  child: ElevatedButton(
-                                                    onPressed: () async {
-                                                      await _markCompleted(
-                                                        appointmentRef:
-                                                            visibleDocs[index]
-                                                                .reference,
-                                                        userId: userId,
-                                                      );
-                                                    },
-                                                    style: ElevatedButton.styleFrom(
-                                                      backgroundColor:
-                                                          const Color(
-                                                            0xFFCFE3D4,
+                                            child: Builder(
+                                              builder: (context) {
+                                                final apptId =
+                                                    visibleDocs[index].id;
+                                                final processing =
+                                                    _processingAppointments
+                                                        .contains(apptId);
+                                                if (status == 'completed' ||
+                                                    status == 'absent') {
+                                                  final bool isCompleted =
+                                                      status == 'completed';
+                                                  return Container(
+                                                    padding:
+                                                        EdgeInsets.symmetric(
+                                                          horizontal: 12.w,
+                                                          vertical: 8.h,
+                                                        ),
+                                                    decoration: BoxDecoration(
+                                                      color: isCompleted
+                                                          ? const Color(
+                                                              0xFFCFE3D4,
+                                                            )
+                                                          : const Color(
+                                                              0xFFE9C7CD,
+                                                            ),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            12.r,
                                                           ),
-                                                      elevation: 0,
-                                                      shape: RoundedRectangleBorder(
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              12.r,
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Icon(
+                                                          isCompleted
+                                                              ? Icons
+                                                                    .check_circle_outline
+                                                              : Icons
+                                                                    .cancel_outlined,
+                                                          size: 16.sp,
+                                                          color: isCompleted
+                                                              ? const Color(
+                                                                  0xFF4C7A5A,
+                                                                )
+                                                              : const Color(
+                                                                  0xFF9C4F58,
+                                                                ),
+                                                        ),
+                                                        SizedBox(width: 6.w),
+                                                        Text(
+                                                          isCompleted
+                                                              ? AppLocalizations.of(
+                                                                  context,
+                                                                )!.statusCompleted
+                                                              : AppLocalizations.of(
+                                                                  context,
+                                                                )!.statusAbsent,
+                                                          style: TextStyle(
+                                                            fontFamily:
+                                                                'Overpass',
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                            fontSize: 13.sp,
+                                                            color: isCompleted
+                                                                ? const Color(
+                                                                    0xFF4C7A5A,
+                                                                  )
+                                                                : const Color(
+                                                                    0xFF9C4F58,
+                                                                  ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                }
+                                                if (processing) {
+                                                  return SizedBox(
+                                                    height: 48.h,
+                                                    child: Center(
+                                                      child: SizedBox(
+                                                        width: 24.w,
+                                                        height: 24.w,
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                              color:
+                                                                  const Color(
+                                                                    0xFF7B4D5A,
+                                                                  ),
                                                             ),
                                                       ),
                                                     ),
-                                                    child: Text(
-                                                      AppLocalizations.of(
-                                                        context,
-                                                      )!.statusCompleted,
-                                                      style:
-                                                          TextStyle(fontFamily: 'Overpass', 
+                                                  );
+                                                }
+
+                                                return Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child: ElevatedButton(
+                                                        onPressed: () async {
+                                                          if (_processingAppointments
+                                                              .contains(apptId))
+                                                            return;
+                                                          setState(() {
+                                                            _processingAppointments
+                                                                .add(apptId);
+                                                          });
+                                                          try {
+                                                            await _markCompleted(
+                                                              appointmentRef:
+                                                                  visibleDocs[index]
+                                                                      .reference,
+                                                            );
+
+                                                            if (mounted) {
+                                                              setState(() {});
+                                                            }
+                                                          } catch (
+                                                            e,
+                                                            stackTrace
+                                                          ) {
+                                                            debugPrint(
+                                                              'Complete appointment failed: $e',
+                                                            );
+                                                            debugPrintStack(
+                                                              stackTrace:
+                                                                  stackTrace,
+                                                            );
+
+                                                            if (mounted) {
+                                                              ScaffoldMessenger.of(
+                                                                context,
+                                                              ).showSnackBar(
+                                                                const SnackBar(
+                                                                  content: Text(
+                                                                    'Could not mark appointment completed.',
+                                                                  ),
+                                                                ),
+                                                              );
+                                                            }
+                                                          } finally {
+                                                            if (mounted) {
+                                                              setState(() {
+                                                                _processingAppointments
+                                                                    .remove(
+                                                                      apptId,
+                                                                    );
+                                                              });
+                                                            }
+                                                          }
+                                                        },
+                                                        style: ElevatedButton.styleFrom(
+                                                          backgroundColor:
+                                                              const Color(
+                                                                0xFFCFE3D4,
+                                                              ),
+                                                          elevation: 0,
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  12.r,
+                                                                ),
+                                                          ),
+                                                        ),
+                                                        child: Text(
+                                                          AppLocalizations.of(
+                                                            context,
+                                                          )!.statusCompleted,
+                                                          style: TextStyle(
+                                                            fontFamily:
+                                                                'Overpass',
                                                             fontWeight:
                                                                 FontWeight.bold,
                                                             fontSize: 13.sp,
@@ -1526,39 +1937,85 @@ class _RequestListState extends State<RequestList> {
                                                               0xFF4C7A5A,
                                                             ),
                                                           ),
-                                                    ),
-                                                  ),
-                                                ),
-                                                SizedBox(width: 8.w),
-                                                Expanded(
-                                                  child: ElevatedButton(
-                                                    onPressed: () async {
-                                                      await _markAbsent(
-                                                        appointmentRef:
-                                                            visibleDocs[index]
-                                                                .reference,
-                                                        userId: userId,
-                                                      );
-                                                    },
-                                                    style: ElevatedButton.styleFrom(
-                                                      backgroundColor:
-                                                          const Color(
-                                                            0xFFE9C7CD,
-                                                          ),
-                                                      elevation: 0,
-                                                      shape: RoundedRectangleBorder(
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              12.r,
-                                                            ),
+                                                        ),
                                                       ),
                                                     ),
-                                                    child: Text(
-                                                      AppLocalizations.of(
-                                                        context,
-                                                      )!.statusAbsent,
-                                                      style:
-                                                          TextStyle(fontFamily: 'Overpass', 
+                                                    SizedBox(width: 8.w),
+                                                    Expanded(
+                                                      child: ElevatedButton(
+                                                        onPressed: () async {
+                                                          if (_processingAppointments
+                                                              .contains(apptId))
+                                                            return;
+                                                          setState(() {
+                                                            _processingAppointments
+                                                                .add(apptId);
+                                                          });
+                                                          try {
+                                                            await _markAbsent(
+                                                              appointmentRef:
+                                                                  visibleDocs[index]
+                                                                      .reference,
+                                                              userId: userId,
+                                                            );
+
+                                                            if (mounted) {
+                                                              setState(() {});
+                                                            }
+                                                          } catch (
+                                                            e,
+                                                            stackTrace
+                                                          ) {
+                                                            debugPrint(
+                                                              'Mark absent failed: $e',
+                                                            );
+                                                            debugPrintStack(
+                                                              stackTrace:
+                                                                  stackTrace,
+                                                            );
+
+                                                            if (mounted) {
+                                                              ScaffoldMessenger.of(
+                                                                context,
+                                                              ).showSnackBar(
+                                                                const SnackBar(
+                                                                  content: Text(
+                                                                    'Could not mark appointment absent.',
+                                                                  ),
+                                                                ),
+                                                              );
+                                                            }
+                                                          } finally {
+                                                            if (mounted) {
+                                                              setState(() {
+                                                                _processingAppointments
+                                                                    .remove(
+                                                                      apptId,
+                                                                    );
+                                                              });
+                                                            }
+                                                          }
+                                                        },
+                                                        style: ElevatedButton.styleFrom(
+                                                          backgroundColor:
+                                                              const Color(
+                                                                0xFFE9C7CD,
+                                                              ),
+                                                          elevation: 0,
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  12.r,
+                                                                ),
+                                                          ),
+                                                        ),
+                                                        child: Text(
+                                                          AppLocalizations.of(
+                                                            context,
+                                                          )!.statusAbsent,
+                                                          style: TextStyle(
+                                                            fontFamily:
+                                                                'Overpass',
                                                             fontWeight:
                                                                 FontWeight.bold,
                                                             fontSize: 13.sp,
@@ -1566,10 +2023,12 @@ class _RequestListState extends State<RequestList> {
                                                               0xFF9C4F58,
                                                             ),
                                                           ),
+                                                        ),
+                                                      ),
                                                     ),
-                                                  ),
-                                                ),
-                                              ],
+                                                  ],
+                                                );
+                                              },
                                             ),
                                           ),
                                       ],

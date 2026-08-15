@@ -22,12 +22,17 @@
   <meta name="description" content="A new Flutter project.">
 
   <!-- iOS meta tags & icons -->
+  <meta name="cross-origin-opener-policy" content="same-origin-allow-popups">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="saloon_app">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
   <meta name="google-signin-client_id"
     content="736249923650-cfcum2p53s184q7b044nqao0p99lld5h.apps.googleusercontent.com">
+
+
+
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png">
 
@@ -128,32 +133,32 @@
 
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
 
-  OneSignalDeferred.push(async function (OneSignal) {
-    await OneSignal.init({
-      appId: "0f90234d-522e-431b-a0d0-3a38b9a4ae32",
-    });
-  });
-
-  window.oneSignalLogin = function (uid) {
     OneSignalDeferred.push(async function (OneSignal) {
-      await OneSignal.login(uid);
+      await OneSignal.init({
+        appId: "0f90234d-522e-431b-a0d0-3a38b9a4ae32",
+      });
     });
-  };
 
-  window.oneSignalLogout = function () {
-    OneSignalDeferred.push(async function (OneSignal) {
-      await OneSignal.logout();
-    });
-  };
+    window.oneSignalLogin = function (uid) {
+      OneSignalDeferred.push(async function (OneSignal) {
+        await OneSignal.login(String(uid));
+      });
+    };
 
-  window.oneSignalRequestPermission = function () {
-    OneSignalDeferred.push(async function (OneSignal) {
-      await OneSignal.Notifications.requestPermission();
-    });
-  };
-</script>
+    window.oneSignalLogout = function () {
+      OneSignalDeferred.push(async function (OneSignal) {
+        await OneSignal.logout();
+      });
+    };
+
+    window.oneSignalRequestPermission = function () {
+      OneSignalDeferred.push(async function (OneSignal) {
+        await OneSignal.Notifications.requestPermission();
+      });
+    };
+  </script>
 
 </head>
 

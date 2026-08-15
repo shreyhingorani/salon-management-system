@@ -7,6 +7,7 @@ import 'package:saloon_app/screens/log_screen.dart';
 import 'package:saloon_app/screens/main_screen.dart';
 import 'package:saloon_app/screens/verify_email_screen.dart';
 import 'package:saloon_app/services/onesignal_service.dart';
+
 class AppEntry extends StatefulWidget {
   const AppEntry({super.key});
 
@@ -28,7 +29,8 @@ class _AppEntryState extends State<AppEntry> {
       'initialTime': '09:00',
       'finalTime': '18:00',
       'maxInFutureDays': 30,
-      'workingDays': [0, 1, 2, 3, 4],
+      // Use 1..7 (DateTime.weekday) for workingDays for consistency with admin UI.
+      'workingDays': [1, 2, 3, 4, 5],
       'offDays': <String>[],
       'popularServices': <Map<String, dynamic>>[],
       'locationLat': null,
@@ -75,8 +77,6 @@ class _AppEntryState extends State<AppEntry> {
       });
     }
 
-    
-
     final freshUser = FirebaseAuth.instance.currentUser;
     if (freshUser == null) return;
     if (!freshUser.emailVerified) {
@@ -88,8 +88,21 @@ class _AppEntryState extends State<AppEntry> {
       });
       return;
     }
-    OneSignalService().login(freshUser.uid);
-    await OneSignalService().requestPermission();
+
+    try {
+      OneSignalService().login(freshUser.uid);
+    } catch (e) {
+      debugPrint('OneSignal login failed: $e');
+    }
+
+    // Associate this device/browser with the Firebase user in OneSignal.
+    try {
+      OneSignalService().login(freshUser.uid);
+    } catch (e, stackTrace) {
+      debugPrint('OneSignal login failed: $e');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+
     await _ensureAdminSettingsExist();
     bool isAdmin = false;
     try {
@@ -111,14 +124,14 @@ class _AppEntryState extends State<AppEntry> {
   }
 
   void _recheck() async {
-  final current = FirebaseAuth.instance.currentUser;
+    final current = FirebaseAuth.instance.currentUser;
 
-  if (current == null) return;
+    if (current == null) return;
 
-  await current.reload();
+    await current.reload();
 
-  _onAuthChanged(FirebaseAuth.instance.currentUser);
-}
+    _onAuthChanged(FirebaseAuth.instance.currentUser);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -127,13 +140,13 @@ class _AppEntryState extends State<AppEntry> {
     }
 
     if (_user == null) {
-      return const LogScreen();
+      return const MainScreen(isGuest: true);
     }
 
     if (!_user!.emailVerified) {
       return VerifyEmailScreen(user: _user!, onRecheck: _recheck);
     }
 
-    return _isAdmin ? const AdminMain() : const MainScreen();
+    return _isAdmin ? const AdminMain() : const MainScreen(isGuest: false);
   }
 }
