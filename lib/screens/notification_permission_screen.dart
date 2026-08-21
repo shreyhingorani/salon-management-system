@@ -30,8 +30,19 @@ class _NotificationPermissionScreenState
     setState(() => _requesting = true);
 
     try {
-  await OneSignalService().requestPermission();
-} catch (e) {
+      final result = await OneSignalService().requestPermission();
+      if (result == NotificationPermissionResult.needsSettings && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.notifPermRequestFailedSnack,
+              style: TextStyle(fontFamily: 'Raleway', fontSize: 13.sp),
+            ),
+            backgroundColor: _primary,
+          ),
+        );
+      }
+    } catch (e) {
       debugPrint('Failed to request notification permission: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

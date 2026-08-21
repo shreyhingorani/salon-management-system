@@ -47,6 +47,13 @@ class _AppEntryState extends State<AppEntry> {
   bool _resolving = true;
   bool _isAdmin = false;
 
+  // Tracks whether we've ever seen a signed-in user this session. Needed to
+  // tell "genuine sign-out" apart from "guest cold boot, never logged in" —
+  // both arrive as user == null from authStateChanges(), but only the first
+  // one should trigger OneSignal.logout(). Calling logout() on every guest
+  // page load was resetting the push subscription identity constantly.
+  bool _hasHadSignedInUser = false;
+
   @override
   void initState() {
     super.initState();
@@ -61,7 +68,10 @@ class _AppEntryState extends State<AppEntry> {
 
   Future<void> _onAuthChanged(User? user) async {
     if (user == null) {
-      OneSignalService().logout();
+      if (_hasHadSignedInUser) {
+        OneSignalService().logout();
+        _hasHadSignedInUser = false;
+      }
       if (!mounted) return;
       setState(() {
         _user = null;
@@ -89,20 +99,13 @@ class _AppEntryState extends State<AppEntry> {
       return;
     }
 
-    try {
-      OneSignalService().login(freshUser.uid);
-    } catch (e) {
-      debugPrint('OneSignal login failed: $e');
-    }
-
-    // Associate this device/browser with the Firebase user in OneSignal.
-    try {
-      OneSignalService().login(freshUser.uid);
-    } catch (e, stackTrace) {
-      debugPrint('OneSignal login failed: $e');
-      debugPrintStack(stackTrace: stackTrace);
-    }
-
+    _hasHadSignedInUser = true;
+    unawaited(
+      OneSignalService().login(freshUser.uid).catchError((error, stackTrace) {
+        debugPrint('OneSignal login failed: $error');
+        debugPrintStack(stackTrace: stackTrace);
+      }),
+    );
     await _ensureAdminSettingsExist();
     bool isAdmin = false;
     try {

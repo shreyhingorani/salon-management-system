@@ -484,13 +484,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guestCartMessage => 'Your appointment cart is available after you sign in.';
 
   @override
-  String get notificationBannerTitle => 'Appointment notifications';
+  String get notificationBannerTitle => 'Stay Updated';
 
   @override
   String get notificationBannerMessage => 'Stay updated when your appointment is approved, rescheduled, or cancelled.';
 
   @override
   String get notificationBannerButton => 'Enable Notifications';
+
+  @override
+  String get notificationBannerMessageWeb => 'Notifications are blocked for this site. Click the lock icon next to the address bar and allow notifications, then refresh the page.';
 
   @override
   String get findUsUnableToOpenLink => 'Unable to open this link.';
@@ -548,6 +551,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get findUsContact => 'Contact';
+
+  @override
+  String get adminNotificationBannerMessage => 'Stay updated on new bookings, changes, and cancellations.';
+
+  @override
+  String get adminNotificationBannerMessageWeb => 'Allow browser notifications for important salon updates.';
 
   @override
   String get adminMainSignOutTitle => 'Sign Out';

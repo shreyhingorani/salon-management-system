@@ -105,7 +105,10 @@ class _LogScreenState extends State<LogScreen> {
       }
 
       await _finishFirebaseGoogleSignIn(user);
-      widget.onAuthenticated?.call();
+
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
     } on FirebaseAuthException catch (e) {
       debugPrint(
         'Firebase Google Sign-In error: '
@@ -143,9 +146,11 @@ class _LogScreenState extends State<LogScreen> {
 
         if (user != null) {
           await _finishFirebaseGoogleSignIn(user);
-          widget.onAuthenticated?.call();
+
+          if (mounted && Navigator.of(context).canPop()) {
+            Navigator.of(context).pop();
+          }
         }
-        
       } on FirebaseAuthException catch (e) {
         debugPrint(
           'Web FirebaseAuthException during signInWithPopup: ${e.code} ${e.message}',
@@ -684,6 +689,18 @@ class _LogScreenState extends State<LogScreen> {
     );
   }
 
+  Future<void> _finishLoginNavigation() async {
+    if (!mounted) return;
+
+    // Give FirebaseAuth's authStateChanges listener one event loop turn
+    // to update AppEntry before closing this login route.
+    await Future<void>.delayed(Duration.zero);
+
+    if (!mounted) return;
+
+    widget.onAuthenticated?.call();
+  }
+
   Future<void> signInUser() async {
     if (!validateInputs()) return;
 
@@ -698,8 +715,12 @@ class _LogScreenState extends State<LogScreen> {
         email: email.text.trim(),
         password: password.text.trim(),
       );
+
       loginAttempts = 0;
-      widget.onAuthenticated?.call();
+
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
     } on FirebaseAuthException catch (e) {
       failedLoginAttempt();
       handleAuthError(e);

@@ -484,13 +484,16 @@ class AppLocalizationsMk extends AppLocalizations {
   String get guestCartMessage => 'Вашата кошничка за термин е достапна откако ќе се најавите.';
 
   @override
-  String get notificationBannerTitle => 'Известувања за термини';
+  String get notificationBannerTitle => 'Бидете информирани';
 
   @override
   String get notificationBannerMessage => 'Бидете информирани кога вашиот термин е одобрен, презакажан или откажан.';
 
   @override
   String get notificationBannerButton => 'Овозможи известувања';
+
+  @override
+  String get notificationBannerMessageWeb => 'Известувањата се блокирани за оваа страница. Кликнете на иконата за катанец до адресната лента и дозволете известувања, потоа освежете ја страницата.';
 
   @override
   String get findUsUnableToOpenLink => 'Не може да се отвори оваа врска.';
@@ -548,6 +551,12 @@ class AppLocalizationsMk extends AppLocalizations {
 
   @override
   String get findUsContact => 'Контакт';
+
+  @override
+  String get adminNotificationBannerMessage => 'Бидете во тек со нови резервации, промени и откажувања.';
+
+  @override
+  String get adminNotificationBannerMessageWeb => 'Дозволете известувања за важни новости од салонот.';
 
   @override
   String get adminMainSignOutTitle => 'Одјави се';

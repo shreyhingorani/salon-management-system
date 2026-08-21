@@ -154,8 +154,43 @@
     };
 
     window.oneSignalRequestPermission = function () {
-      OneSignalDeferred.push(async function (OneSignal) {
-        await OneSignal.Notifications.requestPermission();
+      return new Promise((resolve) => {
+        OneSignalDeferred.push(async function (OneSignal) {
+          await OneSignal.Notifications.requestPermission();
+          if (OneSignal.Notifications.permission) {
+            await OneSignal.User.PushSubscription.optIn();
+          }
+          resolve(OneSignal.Notifications.permission);
+        });
+      });
+    };
+
+    window.oneSignalNotificationsPermission = function () {
+      return new Promise((resolve) => {
+        OneSignalDeferred.push(async function (OneSignal) {
+          resolve(OneSignal.Notifications.permission);
+        });
+      });
+    };
+
+    window.oneSignalPushSubscriptionStatus = function () {
+      return new Promise((resolve) => {
+        OneSignalDeferred.push(async function (OneSignal) {
+          const optedIn = OneSignal.User.PushSubscription.optedIn;
+          const token = OneSignal.User.PushSubscription.token;
+
+          resolve(optedIn === true && !!token);
+        });
+      });
+    };
+
+    window.oneSignalDebugSubscription = function () {
+      OneSignalDeferred.push(function (OneSignal) {
+        OneSignal.User.PushSubscription.addEventListener("change", function (event) {
+          console.log("ONESIGNAL SUBSCRIPTION CHANGED");
+          console.log("Previous:", event.previous);
+          console.log("Current:", event.current);
+        });
       });
     };
   </script>

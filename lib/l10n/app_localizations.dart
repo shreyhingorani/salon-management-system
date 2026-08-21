@@ -1004,7 +1004,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationBannerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Appointment notifications'**
+  /// **'Stay Updated'**
   String get notificationBannerTitle;
 
   /// No description provided for @notificationBannerMessage.
@@ -1018,6 +1018,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enable Notifications'**
   String get notificationBannerButton;
+
+  /// No description provided for @notificationBannerMessageWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are blocked for this site. Click the lock icon next to the address bar and allow notifications, then refresh the page.'**
+  String get notificationBannerMessageWeb;
 
   /// No description provided for @findUsUnableToOpenLink.
   ///
@@ -1132,6 +1138,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Contact'**
   String get findUsContact;
+
+  /// No description provided for @adminNotificationBannerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay updated on new bookings, changes, and cancellations.'**
+  String get adminNotificationBannerMessage;
+
+  /// No description provided for @adminNotificationBannerMessageWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow browser notifications for important salon updates.'**
+  String get adminNotificationBannerMessageWeb;
 
   /// No description provided for @adminMainSignOutTitle.
   ///

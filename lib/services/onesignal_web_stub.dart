@@ -2,4 +2,10 @@ void webOneSignalLogin(String uid) {}
 
 void webOneSignalLogout() {}
 
-void webOneSignalRequestPermission() {}
+Future<bool> webOneSignalRequestPermission() async {
+  return false;
+}
+
+Future<bool> webOneSignalNotificationsPermission() async {
+  return false;
+}

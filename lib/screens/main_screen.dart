@@ -2,12 +2,15 @@ import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:saloon_app/l10n/app_localizations.dart' show AppLocalizations;
 import 'package:saloon_app/screens/log_screen.dart';
 import 'package:saloon_app/services/onesignal_service.dart';
+import 'package:saloon_app/services/settings_launcher.dart';
 
 import 'package:saloon_app/widgets/app_background.dart';
 
@@ -20,9 +23,9 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   bool _isAdmin = false;
-
+  bool _notificationsEnabled = false;
   Future<void> loadAdminStatus() async {
     final user = FirebaseAuth.instance.currentUser;
 
@@ -51,6 +54,115 @@ class _MainScreenState extends State<MainScreen> {
   void initState() {
     super.initState();
     loadAdminStatus();
+    _checkNotificationStatus();
+    if (!kIsWeb) {
+      OneSignal.Notifications.addPermissionObserver(_onPermissionChanged);
+    }
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // OneSignal's cached permission value can go stale after the user
+    // toggles notifications from system Settings while the app is
+    // backgrounded, so force a fresh read whenever the app comes back.
+    if (state == AppLifecycleState.resumed) {
+      _checkNotificationStatus();
+    }
+  }
+
+  Future<void> _checkNotificationStatus() async {
+    final enabled = await OneSignalService().notificationsPermissionGranted();
+    if (!mounted) return;
+    setState(() {
+      _notificationsEnabled = enabled;
+    });
+  }
+
+  void _onPermissionChanged(bool state) {
+    if (!mounted) return;
+    setState(() {
+      _notificationsEnabled = state;
+    });
+  }
+
+  Future<void> _handleEnableNotificationsPressed(BuildContext context) async {
+    final result = await OneSignalService().requestPermission();
+
+    if (!mounted) return;
+
+    if (result == NotificationPermissionResult.granted) {
+      setState(() => _notificationsEnabled = true);
+      return;
+    }
+
+    if (result == NotificationPermissionResult.denied) {
+      // User saw the native dialog and tapped Deny — nothing more we can
+      // do right now; leave the banner up so they can retry later.
+      return;
+    }
+
+    // needsSettings: the OS/browser won't show the native prompt anymore.
+    // Native platforms get a button that deep-links to Settings; on web
+    // there's no such deep link (browsers block it for security), so we
+    // just tell the user where to look instead.
+    if (!context.mounted) return;
+    showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: const Color(0xFFF3E0E8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.sp)),
+        title: Text(
+          AppLocalizations.of(context)!.notificationBannerTitle,
+          style: const TextStyle(
+            fontFamily: 'Overpass',
+            color: Color(0xFF77535C),
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: Text(
+          kIsWeb
+              ? AppLocalizations.of(context)!.notificationBannerMessageWeb
+              : AppLocalizations.of(context)!.notificationBannerMessage,
+          style: const TextStyle(fontFamily: 'Overpass', color: Color(0xFF77535C)),
+        ),
+        actions: [
+          if (!kIsWeb)
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                SettingsLauncher.openNotificationSettings();
+              },
+              child: Text(
+                AppLocalizations.of(context)!.notificationBannerButton,
+                style: const TextStyle(
+                  fontFamily: 'Overpass',
+                  color: Color(0xFF77535C),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              kIsWeb
+                  ? AppLocalizations.of(context)!.commonOk
+                  : AppLocalizations.of(context)!.commonCancel,
+              style: const TextStyle(fontFamily: 'Overpass', color: Color(0xFF77535C)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    if (!kIsWeb) {
+      OneSignal.Notifications.removePermissionObserver(_onPermissionChanged);
+    }
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   void _openGalleryImage(BuildContext context, String imageUrl) {
@@ -164,11 +276,7 @@ class _MainScreenState extends State<MainScreen> {
                           Navigator.pop(context);
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (_) => LogScreen(
-                                onAuthenticated: () {
-                                  Navigator.of(context).pop();
-                                },
-                              ),
+                              builder: (_) => const LogScreen(),
                             ),
                           );
                         },
@@ -392,17 +500,14 @@ class _MainScreenState extends State<MainScreen> {
         titleStyle: titleStyle,
         bodyStyle: bodyStyle,
         onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => LogScreen(
-                onAuthenticated: () {
-                  Navigator.of(context).pop();
-                },
-              ),
-            ),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const LogScreen()));
         },
       );
+    }
+    if (_notificationsEnabled) {
+      return const SizedBox.shrink();
     }
 
     return _AccountBannerCard(
@@ -412,15 +517,14 @@ class _MainScreenState extends State<MainScreen> {
       buttonText: AppLocalizations.of(context)!.notificationBannerButton,
       titleStyle: titleStyle,
       bodyStyle: bodyStyle,
-      onPressed: () async {
-        await OneSignalService().requestPermission();
-      },
+      onPressed: () => _handleEnableNotificationsPressed(context),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final isMacedonian = Localizations.localeOf(context).languageCode == 'mk';
+    final currentUser = FirebaseAuth.instance.currentUser;
     final dancingFont = isMacedonian
         ? TextStyle(fontFamily: 'MarckScript')
         : TextStyle(fontFamily: 'DancingScript');
@@ -458,14 +562,18 @@ class _MainScreenState extends State<MainScreen> {
                       ),
                     ),
                   ),
-                  if (!widget.isGuest)
-                    StreamBuilder(
+                  if (!widget.isGuest && currentUser != null)
+                    StreamBuilder<DocumentSnapshot>(
                       stream: FirebaseFirestore.instance
                           .collection('users')
-                          .doc(FirebaseAuth.instance.currentUser!.uid)
+                          .doc(currentUser.uid)
                           .snapshots(),
                       builder: (context, snapshot) {
-                        final name = snapshot.data?.data()?['name'] ?? '';
+                        final data = snapshot.data?.data();
+
+                        final String name = data is Map<String, dynamic>
+                            ? data['name']?.toString() ?? ''
+                            : '';
 
                         return Positioned(
                           top: 120.h,
@@ -536,26 +644,26 @@ class _MainScreenState extends State<MainScreen> {
               ),
 
               Divider(color: const Color.fromARGB(255, 119, 83, 92)),
-              if(!widget.isGuest)
-              ListTile(
-                leading: Icon(
-                  Icons.logout,
-                  size: 26.sp,
-                  color: const Color.fromARGB(255, 119, 83, 92),
-                ),
-                title: Text(
-                  AppLocalizations.of(context)!.commonSignOut,
-                  style: TextStyle(
-                    fontFamily: 'Overpass',
-                    fontSize: 20.sp,
+              if (!widget.isGuest)
+                ListTile(
+                  leading: Icon(
+                    Icons.logout,
+                    size: 26.sp,
                     color: const Color.fromARGB(255, 119, 83, 92),
                   ),
+                  title: Text(
+                    AppLocalizations.of(context)!.commonSignOut,
+                    style: TextStyle(
+                      fontFamily: 'Overpass',
+                      fontSize: 20.sp,
+                      color: const Color.fromARGB(255, 119, 83, 92),
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    FirebaseAuth.instance.signOut();
+                  },
                 ),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  FirebaseAuth.instance.signOut();
-                },
-              ),
             ],
           ),
         ),
@@ -1121,79 +1229,110 @@ class _AccountBannerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 8.h),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF3E0E8),
-          borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: const Color(0xFFF0C4CA), width: 1),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF77535C).withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < 420.w;
+
+          final iconWidget = Container(
+            width: 38.w,
+            height: 38.w,
+            decoration: const BoxDecoration(
+              color: Color(0xFFF7E6EE),
+              shape: BoxShape.circle,
             ),
-          ],
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              width: 38.w,
-              height: 38.w,
-              decoration: const BoxDecoration(
-                color: Color(0xFFF7E6EE),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: const Color(0xFF77535C), size: 20.sp),
-            ),
+            child: Icon(icon, color: const Color(0xFF77535C), size: 20.sp),
+          );
 
-            SizedBox(width: 10.w),
-
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: titleStyle.copyWith(fontSize: 15.sp),
-                  ),
-                  SizedBox(height: 2.h),
-                  Text(
-                    message,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: bodyStyle.copyWith(fontSize: 12.sp, height: 1.25),
-                  ),
-                ],
-              ),
-            ),
-
-            SizedBox(width: 6.w),
-
-            TextButton(
-              onPressed: onPressed,
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              child: Text(
-                buttonText,
-                style: TextStyle(
-                  fontFamily: 'Raleway',
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF77535C),
+          final textColumn = Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: titleStyle.copyWith(fontSize: 15.sp),
                 ),
+                SizedBox(height: 3.h),
+                Text(
+                  message,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: bodyStyle.copyWith(fontSize: 12.sp, height: 1.25),
+                ),
+              ],
+            ),
+          );
+
+          final button = TextButton(
+            onPressed: onPressed,
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: Text(
+              buttonText,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontFamily: 'Raleway',
+                fontSize: 12.sp,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF77535C),
               ),
             ),
-          ],
-        ),
+          );
+
+          return Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF3E0E8),
+              borderRadius: BorderRadius.circular(16.r),
+              border: Border.all(color: const Color(0xFFF0C4CA), width: 1),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF77535C).withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: isNarrow
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      iconWidget,
+                      SizedBox(width: 10.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            textColumn,
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: button,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      iconWidget,
+                      SizedBox(width: 10.w),
+                      textColumn,
+                      SizedBox(width: 8.w),
+                      button,
+                    ],
+                  ),
+          );
+        },
       ),
     );
   }

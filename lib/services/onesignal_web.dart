@@ -10,7 +10,13 @@ external void _oneSignalLogin(JSString uid);
 external void _oneSignalLogout();
 
 @JS('oneSignalRequestPermission')
-external void _oneSignalRequestPermission();
+external JSPromise<JSBoolean> _oneSignalRequestPermission();
+
+@JS('oneSignalNotificationsPermission')
+external JSPromise<JSBoolean> _oneSignalNotificationsPermission();
+
+@JS('oneSignalPushSubscriptionStatus')
+external JSPromise<JSBoolean> _oneSignalPushSubscriptionStatus();
 
 void webOneSignalLogin(String uid) {
   _oneSignalLogin(uid.toJS);
@@ -20,6 +26,17 @@ void webOneSignalLogout() {
   _oneSignalLogout();
 }
 
-void webOneSignalRequestPermission() {
-  _oneSignalRequestPermission();
+Future<bool> webOneSignalRequestPermission() async {
+  final result = await _oneSignalRequestPermission().toDart;
+  return result.toDart;
+}
+
+Future<bool> webOneSignalNotificationsPermission() async {
+  final result = await _oneSignalNotificationsPermission().toDart;
+  return result.toDart;
+}
+
+Future<bool> webOneSignalPushSubscriptionStatus() async {
+  final result = await _oneSignalPushSubscriptionStatus().toDart;
+  return result.toDart;
 }

@@ -41,6 +41,7 @@ dependencies:
 
   image_picker: ^1.2.3
 
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -51,7 +52,8 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
-
+  config:
+    enable-swift-package-manager: false
   assets:
     - assets/
 
