@@ -1,36 +1,117 @@
 # Salon Management System
 
-A Flutter-based salon management application built using Dart and Firebase. The application allows users to explore salon services, manage their cart, and handle appointment bookings, with administrative functionality for managing salon operations.
+A cross-platform salon management and appointment booking application developed using **Flutter and Firebase**. The application provides customers with an interactive way to explore salon services and book appointments, while giving administrators tools to manage services, appointments, schedules and salon availability.
 
-## Demo
+## 🎥 Application Demo
 
-▶️ [Watch the application demo on YouTube](https://youtu.be/4QLvqvTQdh8)
+[▶ Watch the application demonstration on YouTube](https://youtu.be/4QLvqvTQdh8)
 
-## Features
+## ✨ Features
 
+### Customer Features
 - User authentication using Firebase Authentication.
-- Browse available salon services.
-- Add and remove services from the cart.
-- Book and manage appointments.
-- Appointment status management.
-- Admin functionality for managing services, appointments and availability.
-- Cloud Firestore integration for storing and retrieving application data.
+- Browse salon services and available service options.
+- View service details and pricing.
+- Add and remove services from the shopping cart.
+- Book salon appointments.
+- View and manage appointment requests.
+- Receive appointment-related push notifications.
+- Access salon location and contact information.
+- Multilingual application support.
 
-## Screenshots
+### Admin Features
+- Manage salon services, categories and service options.
+- Configure service pricing.
+- View and manage customer appointment requests.
+- Approve, reject or request rescheduling of appointments.
+- Manage appointment schedules and salon availability.
+- Configure salon working days and off-days.
+- Manage popular services.
+- Monitor appointment statuses and booking activity.
 
-<!-- Add application screenshots here -->
+### Appointment Management
 
-## Technologies Used
+The application supports the following appointment statuses:
 
-- Flutter
-- Dart
-- Firebase Authentication
-- Cloud Firestore
+| Status | Description |
+|---|---|
+| Pending | Appointment awaiting admin approval |
+| Approved | Appointment confirmed |
+| Reschedule | Appointment requires a different time |
+| Cancelled | Appointment cancelled |
+| Rejected | Appointment request declined |
+| Completed | Appointment successfully completed |
+| Absent | Customer did not attend |
 
-## Source Code
+## 🛠️ Technologies Used
 
-[View the project on GitHub](https://github.com/shreyhingorani/salon-management-system)
+| Technology | Purpose |
+|---|---|
+| Flutter | Cross-platform application development |
+| Dart | Application programming language |
+| Firebase Authentication | User authentication |
+| Cloud Firestore | Cloud database and real-time data synchronization |
+| OneSignal | Push notification integration |
+| Git & GitHub | Version control and source code management |
 
-## Project Overview
+## 🗄️ Database Implementation
 
-Developed as a mobile application project to implement practical Flutter development, Firebase integration, database operations and appointment management workflows.
+Cloud Firestore is used to manage application data.
+
+Some of the implemented database structures and operations include:
+
+- Service data organized using collections and subcollections.
+- User-specific cart data.
+- Real-time Firestore snapshots for updating application data.
+- Collection group queries for retrieving service items.
+- Firestore array operations for cart management.
+- Administrative data for popular services and salon off-days.
+- Appointment records with multiple status transitions.
+
+## 🏗️ Getting Started
+
+### Prerequisites
+
+- Flutter SDK
+- Dart SDK
+- Android Studio or Visual Studio Code
+- Firebase project
+- Required Firebase configuration files
+
+### Installation
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/shreyhingorani/salon-management-system.git
+   ```
+
+2. Navigate to the project directory:
+
+   ```bash
+   cd salon-management-system
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   flutter pub get
+   ```
+
+4. Configure Firebase for your development environment.
+
+5. Configure any required notification credentials and environment-specific settings.
+
+6. Run the application:
+
+   ```bash
+   flutter run
+   ```
+
+## 👨‍💻 Developer
+
+**Shrey Hingorani**
+
+- GitHub: [@shreyhingorani](https://github.com/shreyhingorani)
+- Project Repository: [Salon Management System](https://github.com/shreyhingorani/salon-management-system)
+- Application Demo: [YouTube](https://youtu.be/4QLvqvTQdh8)
